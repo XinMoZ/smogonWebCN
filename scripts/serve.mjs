@@ -12,7 +12,12 @@ http.createServer(async (req, res) => {
     if (!path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
     // Only expose application assets, never project documents or raw imports.
     if (!(pathname === '/' || pathname === '/index.html' || /^\/(src|public)\//.test(pathname))) { res.writeHead(404).end(); return; }
-    const content = await readFile(path);
-    res.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }).end(content);
+    let content, compressed=false;
+    try { content=await readFile(path); }
+    catch(error) {
+      if(extname(path)!=='.json'||error.code!=='ENOENT') throw error;
+      content=await readFile(path+'.gz'); compressed=true;
+    }
+    res.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream', 'Cache-Control': 'no-cache', ...(compressed?{'Content-Encoding':'gzip'}:{}) }).end(content);
   } catch { res.writeHead(404).end('Not found'); }
 }).listen(5173, '127.0.0.1', () => console.log('Open http://127.0.0.1:5173'));

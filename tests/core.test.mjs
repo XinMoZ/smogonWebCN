@@ -27,6 +27,11 @@ test('真实 2026-08 OU 样本与官方 moveset 百分比一致',async()=>{
   assert.equal((result.details.gholdengo.moves[0].share*100).toFixed(3),'86.708');
   assert.equal(result.details.gholdengo.counters[0].probability,raw.data.Gholdengo['Checks and Counters'].Gliscor.p);
 });
-test('拒绝旧数组形式的克制统计',()=>{
+test('拒绝不合理的克制统计数值',()=>{
   assert.throws(()=>convert({info:{},data:{Gholdengo:{usage:.2,'Raw count':100,Abilities:{goodasgold:80},'Checks and Counters':{Gliscor:[1,2,3]}}}}),/克制/);
+});
+test('历史月份的三元数组按 n/p/d 解析，不能误当作 score/KO/switch',()=>{
+  const result=convert({info:{},data:{Corviknight:{usage:.2,'Raw count':2000,Abilities:{pressure:100},'Checks and Counters':{'Great Tusk':[1904,.45903361344537813,.01142020533535215]}}}});
+  assert.equal(result.details.corviknight.counters[0].encounters,1904);
+  assert.equal(result.details.corviknight.counters[0].probability,.45903361344537813);
 });

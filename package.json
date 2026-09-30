@@ -3,9 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "dependencies": { "pinyin-pro": "3.27.0" },
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "test": "node --test",
-    "import:stats": "node scripts/import-stats.mjs"
+    "import:stats": "node scripts/import-stats.mjs",
+    "sync:names": "node scripts/sync-names.mjs",
+    "sync:stats": "node scripts/sync-stats.mjs"
   }
 }

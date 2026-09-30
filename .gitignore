@@ -2,3 +2,6 @@ node_modules/
 dist/
 data/raw/
 *.log
+# Bulk generated 12-month archives are reproducible local data, not source.
+public/stats/archive/
+public/data/sync-plan.json

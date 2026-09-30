@@ -1,0 +1,71 @@
+import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
+import { fetchJSON, cachedFetch } from './network.mjs';
+import { parseFormats, isSixSingles } from './format-catalog.mjs';
+import { convert } from './import-stats.mjs';
+import { detailBucket } from '../src/snapshots.mjs';
+
+const save = async (path, value) => { await writeFile(path+'.tmp',JSON.stringify(value)+'\n','utf8'); await rename(path+'.tmp',path); };
+export async function discover() {
+  const root = await cachedFetch('https://www.smogon.com/stats/');
+  const months = [...new Set([...root.matchAll(/href="(\d{4}-\d{2})\/"/g)].map(match=>match[1]))].sort().reverse().slice(0,12);
+  if (months.length !== 12) throw Error('未能发现完整的 12 个已发布月份。');
+  const definitions = parseFormats(await cachedFetch('https://raw.githubusercontent.com/smogon/pokemon-showdown/master/config/formats.ts'));
+  const snapshots = [], excluded = [];
+  for (const month of months) {
+    const listing = await cachedFetch(`https://www.smogon.com/stats/${month}/chaos/`);
+    for (const match of listing.matchAll(/href="(gen[a-z0-9]+)-(\d+)\.json"/g)) {
+      const [_,format,rating] = match;
+      if (!isSixSingles(format,definitions)) { excluded.push({month,format,rating:Number(rating)}); continue; }
+      snapshots.push({month,format,rating:Number(rating),directory:`/public/stats/archive/${month}/${format}-${rating}`,source:`https://www.smogon.com/stats/${month}/chaos/${format}-${rating}.json`,label:definitions[format]?.name || format});
+    }
+  }
+  return {months,snapshots,excluded};
+}
+async function sync() {
+  const catalog = JSON.parse(await readFile('public/data/catalog.json','utf8'));
+  const names = Object.values(catalog).flat();
+  const found = await discover();
+  await save('public/data/sync-plan.json',found);
+  if (process.argv.includes('--discover-only')) { console.log(`${found.months.join(', ')}; ${found.snapshots.length} snapshots`); return; }
+  const report={startedAt:new Date().toISOString(),months:found.months,requested:found.snapshots.length,completed:0,failures:[],skippedEntries:0};
+  let manifest=JSON.parse(await readFile('public/data/manifest.json','utf8'));
+  manifest.schemaVersion=2;
+  let cursor=0;
+  // Prefer current OU, then current other formats, then history.
+  const jobs=found.snapshots.sort((a,b)=>b.month.localeCompare(a.month) || (a.format==='gen9ou'?-1:b.format==='gen9ou'?1:a.format.localeCompare(b.format)) || a.rating-b.rating);
+  async function worker() {
+    while(cursor<jobs.length) {
+      const snapshot=jobs[cursor++];
+      try {
+        const path='.'+snapshot.directory;
+        let existing;
+        try {existing=JSON.parse(await readFile(path+'/index.json','utf8'));} catch {}
+        if (!existing || existing.localizationVersion!==3) {
+          const raw=await fetchJSON(snapshot.source);
+          if(raw.info.metagame!==snapshot.format || raw.info.cutoff!==snapshot.rating) throw Error('源文件与目录不匹配');
+          const result=convert(raw,names);
+          report.skippedEntries+=result.skipped?.length||0;
+          await mkdir(path,{recursive:true});
+          const buckets=Array.from({length:8},()=>({}));
+          for(const [id,detail] of Object.entries(result.details)) buckets[detailBucket(id)][id]=detail;
+          for(let i=0;i<8;i++) await writeFile(`${path}/details-${i}.json.gz`,gzipSync(JSON.stringify(buckets[i])));
+          await save(path+'/index.json',{demo:false,localizationVersion:3,detailLayout:'buckets-v1',generatedAt:new Date().toISOString(),source:snapshot.source,battles:raw.info['number of battles'],skipped:result.skipped,pokemon:result.pokemon});
+        }
+        // No await between reading and replacing shared manifest state.
+        manifest.snapshots=manifest.snapshots.filter(item=>!(item.month===snapshot.month&&item.format===snapshot.format&&item.rating===snapshot.rating));
+        manifest.snapshots.push(snapshot); manifest.formats[snapshot.format]=snapshot.label;
+        report.completed++;
+      } catch(error) {report.failures.push({...snapshot,error:error.message});console.error('FAILED',snapshot.source,error.message);}
+      if(report.completed%20===0) console.log(`Progress ${report.completed}/${jobs.length}; failed ${report.failures.length}`);
+    }
+  }
+  await Promise.all(Array.from({length:4},worker));
+  manifest.snapshots.sort((a,b)=>b.month.localeCompare(a.month)||a.format.localeCompare(b.format)||a.rating-b.rating);
+  await save('public/data/manifest.json',manifest);
+  report.finishedAt=new Date().toISOString();
+  await save('public/data/sync-report.json',report);
+  console.log(JSON.stringify({requested:report.requested,completed:report.completed,failures:report.failures.length,skippedEntries:report.skippedEntries}));
+  if(report.failures.length) process.exitCode=1;
+}
+if(process.argv[1]===import.meta.filename) await sync();

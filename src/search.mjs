@@ -1,4 +1,4 @@
-export const normalize = value => String(value).normalize('NFKC').toLowerCase().replace(/[\s\-’'.:]/g, '');
+export const normalize = value => String(value).normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
 
 export function search(entries, query) {
   const needle = normalize(query);

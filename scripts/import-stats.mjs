@@ -4,27 +4,35 @@ import { toId } from '../src/search.mjs';
 
 export function convert(raw, names = []) {
   if (!raw.data || typeof raw.data !== 'object' || !raw.info) throw Error('需要 Smogon chaos JSON（info + data）。');
-  const dictionary = new Map(names.map(entry => [entry.id, entry]));
+  const dictionary = new Map(names.map(entry => [`${entry.kind || 'pokemon'}:${entry.id}`, entry]));
+  const get = (kind,name) => dictionary.get(`${kind}:${toId(name)}`);
   const details = {};
+  const skipped = [];
   const pokemon = Object.entries(raw.data).map(([en, stats]) => {
     const id = toId(en), total = stats['Raw count'];
     if (!id || !Number.isFinite(stats.usage) || !Number.isFinite(total) || total <= 0) throw Error(`无效的统计：${en}`);
     const weighted = stats.Abilities ? Object.values(stats.Abilities).reduce((a,b) => a+b,0) : 0;
-    if (!Number.isFinite(weighted) || weighted <= 0) throw Error(`缺少加权特性计数：${en}`);
+    if (!Number.isFinite(weighted) || weighted < 0 || !stats.Abilities) throw Error(`缺少加权特性计数：${en}`);
+    if (weighted === 0) { skipped.push({id,reason:'zero weighted observations'}); return null; }
     const rows = key => Object.entries(stats[key] || {}).map(([name,count]) => {
       if (!Number.isFinite(count) || count < 0) throw Error(`无效计数：${en}/${key}/${name}`);
-      const localized = dictionary.get(toId(name));
-      return { name, zh: localized?.zh, share: count / weighted };
+      const kind={Moves:'move',Items:'item',Abilities:'ability','Tera Types':'type',Teammates:'pokemon'}[key];
+      const localized = get(kind,name);
+      const [nature,evs]=name.split(':');
+      const zh=key==='Spreads'&&get('nature',nature)?.zh ? `${get('nature',nature).zh}：${evs}` : localized?.zh;
+      return { name:localized?.en || name, zh, share: count / weighted };
     }).sort((a,b) => b.share - a.share);
     if (details[id]) throw Error(`重复 Showdown ID：${id}`);
-    const counters = Object.entries(stats['Checks and Counters'] || {}).map(([name, values]) => {
+    const counters = Object.entries(stats['Checks and Counters'] || {}).map(([name, original]) => {
+      // Older monthly chaos files use [n,p,d]; newer files use {n,p,d}.
+      const values = Array.isArray(original) && original.length === 3 ? { n:original[0], p:original[1], d:original[2] } : original;
       if (![values.n, values.p, values.d].every(Number.isFinite) || values.n < 0 || values.p < 0 || values.p > 1 || values.d < 0) throw Error(`无效克制统计：${en}/${name}`);
-      return { name, encounters: values.n, probability: values.p, deviation: values.d };
+      return { name, zh:get('pokemon',name)?.zh, encounters: values.n, probability: values.p, deviation: values.d };
     }).sort((a,b) => b.probability-a.probability);
     details[id] = { id, moves: rows('Moves'), items: rows('Items'), abilities: rows('Abilities'), spreads: rows('Spreads'), teraTypes: rows('Tera Types'), teammates: rows('Teammates'), counters };
-    return { ...dictionary.get(id), id, en, usage: stats.usage };
-  }).sort((a,b) => b.usage-a.usage).map((entry,index) => ({ ...entry, rank:index+1 }));
-  return { pokemon, details };
+    return { ...get('pokemon',id), id, en, usage: stats.usage };
+  }).filter(Boolean).sort((a,b) => b.usage-a.usage).map((entry,index) => ({ ...entry, rank:index+1 }));
+  return { pokemon, details, skipped };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {

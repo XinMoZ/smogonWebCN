@@ -1,25 +1,49 @@
+import { renderRows, renderCounters } from './render.mjs';
 import { search } from './search.mjs';
+import { availableFormats, availableRatings, detailBucket } from './snapshots.mjs';
 const $ = id => document.getElementById(id);
-let manifest, entries = [], currentIndex, revision = 0, detailRevision = 0;
+let manifest, catalog, entries = [], currentIndex, revision = 0, detailRevision = 0;
+const chunks = new Map();
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const percent = value => `${(value * 100).toFixed(2)}%`;
 async function json(path) { const response = await fetch(path); if (!response.ok) throw Error('数据暂不可用，请稍后重试。'); return response.json(); }
 function options(id, values) { $(id).replaceChildren(...values.map(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; return option; })); }
 function renderList() {
-  const filtered = search(entries, $('search').value);
+  const kind = $('search-kind').value;
+  const filtered = search(kind === 'pokemon' ? entries : catalog?.[kind] || [], $('search').value);
   $('count').textContent = `${filtered.length} 只`;
-  $('list').innerHTML = filtered.length ? filtered.map(entry => `<button class="pokemon" data-id="${escape(entry.id)}" aria-pressed="false"><span class="rank">#${entry.rank}</span><span class="names"><strong>${escape(entry.zh || entry.en)}</strong><small>${escape(entry.en)}</small></span><span class="usage">${percent(entry.usage)}</span></button>`).join('') : '<p class="empty">没有匹配结果，试试中文、英文或拼音。</p>';
+  $('list-title').textContent = kind === 'pokemon' ? '环境使用率' : {move:'招式词典',item:'道具词典',ability:'特性词典'}[kind];
+  $('list').innerHTML = filtered.length ? filtered.map(entry => `<button class="pokemon" data-id="${escape(entry.id)}" data-kind="${kind}" aria-pressed="false"><span class="rank">${entry.rank ? `#${entry.rank}` : ''}</span><span class="names"><strong>${escape(entry.zh || entry.en)}</strong><small>${escape(entry.en)}</small></span>${entry.usage === undefined ? '' : `<span class="usage">${percent(entry.usage)}</span>`}</button>`).join('') : '<p class="empty">没有匹配结果，试试中文、英文或拼音。</p>';
+}
+async function fetchDetail(id, index) {
+  if (index.detailLayout !== 'buckets-v1') return json(`${index.directory}/${id}.json`);
+  const path = `${index.directory}/details-${detailBucket(id)}.json`;
+  if (!chunks.has(path)) {
+    if (chunks.size >= 8) chunks.delete(chunks.keys().next().value);
+    chunks.set(path, json(path).catch(error => { chunks.delete(path); throw error; }));
+  }
+  const detail = (await chunks.get(path))[id];
+  if (!detail) throw Error('此快照未提供该宝可梦详情。');
+  return detail;
+}
+function updateFilters() {
+  const format = $('format').value || 'gen9ou', rating = Number($('rating').value || 1695);
+  options('format', availableFormats(manifest.snapshots, $('month').value).map(value => [value, manifest.formats[value] || value]));
+  if ([...$('format').options].some(option => option.value === format)) $('format').value = format;
+  const ratings = availableRatings(manifest.snapshots, $('month').value, $('format').value);
+  options('rating', ratings.map(value => [value, value === 0 ? '全部分段' : `${value}+`]));
+  $('rating').value = ratings.includes(rating) ? rating : ratings.includes(1630) ? 1630 : ratings.at(-1);
 }
 async function selectPokemon(id) {
   const version = ++detailRevision;
   document.querySelectorAll('.pokemon').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.id === id)));
   $('detail').innerHTML = '<p class="empty">正在加载详情…</p>';
   try {
-    const detail = await json(`${currentIndex.directory}/${id}.json`);
+    const detail = await fetchDetail(id, currentIndex);
     if (version !== detailRevision) return;
     const entry = entries.find(entry => entry.id === id);
     const groups = [['moves','常见招式'],['items','常见道具'],['abilities','常见特性'],['spreads','性格与 EV'],['teraTypes','太晶属性'],['teammates','常见队友']];
-    $('detail').innerHTML = `<article class="detail-card"><h2>${escape(entry.zh || entry.en)}</h2><div class="detail-sub">${escape(entry.en)} · ${escape(currentIndex.month)} · ${escape(currentIndex.format)} · ${currentIndex.rating}+</div><div class="metrics"><div><strong>${percent(entry.usage)}</strong><span>加权使用率</span></div><div><strong>#${entry.rank}</strong><span>环境排名</span></div></div>${groups.map(([key,title]) => `<section class="stat-group"><h3>${title}</h3>${detail[key]?.length ? detail[key].map(row => `<div class="stat-row"><span>${escape(row.zh || row.name)}${row.zh ? ` <small>${escape(row.name)}</small>` : ''}</span><strong>${percent(row.share)}</strong><span class="bar" style="width:${Math.max(0,Math.min(100,row.share*100))}%"></span></div>`).join('') : '<p class="detail-note">此快照未提供该项统计。</p>'}</section>`).join('')}<section class="stat-group"><h3>Checks & Counters</h3>${detail.counters?.length ? detail.counters.map(row => `<p class="detail-note">${escape(row.name)} · 遭遇结果比例 ${row.probability === undefined ? "—" : percent(row.probability)} · 偏差 ${percent(row.deviation)} · 加权遭遇 ${row.encounters.toFixed(1)}</p>`).join('') : '<p class="detail-note">此快照未提供该项统计。</p>'}<p class="detail-note">克制统计来自历史遭遇，不等同于单挑胜率；chaos 未提供 KO 与换出比例的拆分。EV 顺序：HP / Atk / Def / SpA / SpD / Spe。</p></section><p class="detail-note">${currentIndex.demo ? '演示快照 · 非真实环境数据' : `来源：Smogon · 导入时间 ${escape(currentIndex.generatedAt)}`}</p></article>`;
+    $('detail').innerHTML = `<article class="detail-card"><h2>${escape(entry.zh || entry.en)}</h2><div class="detail-sub">${escape(entry.en)} · ${escape(currentIndex.month)} · ${escape(currentIndex.format)} · ${currentIndex.rating}+</div><div class="metrics"><div><strong>${percent(entry.usage)}</strong><span>加权使用率</span></div><div><strong>#${entry.rank}</strong><span>环境排名</span></div></div>${groups.map(([key,title]) => `<section class="stat-group"><h3>${title}</h3>${detail[key]?.length ? renderRows(detail[key]) : '<p class="detail-note">此快照未提供该项统计。</p>'}</section>`).join('')}<section class="stat-group"><h3>Checks & Counters</h3>${detail.counters?.length ? renderCounters(detail.counters) : '<p class="detail-note">此快照未提供该项统计。</p>'}<p class="detail-note">克制统计来自历史遭遇，不等同于单挑胜率；chaos 未提供 KO 与换出比例的拆分。EV 顺序：HP / Atk / Def / SpA / SpD / Spe。</p></section><p class="detail-note">${currentIndex.demo ? '演示快照 · 非真实环境数据' : `来源：Smogon · 导入时间 ${escape(currentIndex.generatedAt)}`}</p></article>`;
   } catch (error) { if (version === detailRevision) $('detail').textContent = error.message; }
 }
 async function load() {
@@ -29,18 +53,28 @@ async function load() {
   try {
     const index = await json(`${snapshot.directory}/index.json`);
     if (version !== revision) return;
-    currentIndex = { ...snapshot, ...index }; entries = index.pokemon; document.querySelector('.notice').textContent = index.demo ? '当前为演示数据，数值不代表真实天梯环境。' : `Smogon 官方月度统计 · ${snapshot.month} · ${snapshot.format} · ${snapshot.rating}+。数据不是实时统计；尚未翻译的名称保留上游名称。`;
+    currentIndex = { ...snapshot, ...index }; entries = index.pokemon; document.querySelector('.notice').textContent = index.demo ? '当前为演示数据，数值不代表真实天梯环境。' : `Smogon 官方月度统计 · ${snapshot.month} · ${snapshot.format} · ${snapshot.rating}+。数据按月发布；中文来自 PokéAPI，未收录的内容保留英文。`;
     renderList(); $('status').textContent = `${index.demo ? '演示快照' : 'Smogon 月度快照'} · ${snapshot.month} · ${entries.length} 只宝可梦`;
-    if (entries.length) selectPokemon(entries[0].id);
+    if (entries.length && $('search-kind').value === 'pokemon') selectPokemon(entries[0].id);
   } catch (error) { if (version === revision) $('status').textContent = error.message; }
 }
 $('search').addEventListener('input', renderList);
-$('list').addEventListener('click', event => { const button = event.target.closest('button[data-id]'); if (button) selectPokemon(button.dataset.id); });
+$('search-kind').addEventListener('change', () => { ++detailRevision; $('detail').replaceChildren(); renderList(); if ($('search-kind').value === 'pokemon' && entries.length) selectPokemon(entries[0].id); });
+$('list').addEventListener('click', event => {
+  const button = event.target.closest('button[data-id]');
+  if (!button) return;
+  if (button.dataset.kind === 'pokemon') selectPokemon(button.dataset.id);
+  else {
+    ++detailRevision;
+    const entry = catalog[button.dataset.kind].find(entry => entry.id === button.dataset.id);
+    $('detail').innerHTML = `<article class="detail-card"><h2>${escape(entry.zh || entry.en)}</h2><p>${escape(entry.en)}</p><p class="detail-note">拼音：${escape(entry.pinyin || '暂无中文名')}<br>首字母：${escape(entry.initials || '—')}</p><p class="detail-note">名称词典条目。环境统计请切换到宝可梦查询。</p></article>`;
+  }
+});
 try {
-  manifest = await json('/public/data/manifest.json');
-  options('month', [...new Set(manifest.snapshots.map(item => item.month))].sort().reverse().map(value => [value,value]));
-  options('format', [...new Set(manifest.snapshots.map(item => item.format))].map(value => [value,manifest.formats[value] || value]));
-  options('rating', [...new Set(manifest.snapshots.map(item => item.rating))].sort((a,b) => a-b).map(value => [value,`${value}+`]));
-  ['month','format','rating'].forEach(id => $(id).addEventListener('change', load));
+  [manifest,catalog] = await Promise.all([json('/public/data/manifest.json'),json('/public/data/catalog.json')]);
+  options('month', [...new Set(manifest.snapshots.map(item => item.month))].filter(month => month !== 'demo').sort().reverse().map(value => [value,value]));
+  updateFilters();
+  ['month','format'].forEach(id => $(id).addEventListener('change', () => { updateFilters(); load(); }));
+  $('rating').addEventListener('change', load);
   await load();
 } catch (error) { $('status').textContent = error.message; }
