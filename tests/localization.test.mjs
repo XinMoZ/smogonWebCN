@@ -5,9 +5,10 @@ import {search} from '../src/search.mjs';
 import {availableFormats,availableRatings,detailBucket} from '../src/snapshots.mjs';
 import {parseFormats,isSixSingles} from '../scripts/format-catalog.mjs';
 import {convert} from '../scripts/import-stats.mjs';
-import {renderRows} from '../src/render.mjs';
+import {renderRows,configureNames} from '../src/render.mjs';
 
 const catalog=JSON.parse(await readFile(new URL('../public/data/catalog.json',import.meta.url),'utf8'));
+configureNames(catalog);
 test('完整词典支持宝可梦及对战实体的中文、英文、全拼与首字母',()=>{
   for(const [kind,id,queries] of [
     ['pokemon','gholdengo',['赛富豪','Gholdengo','sai fu hao','saifuhao','sfh']],
@@ -56,4 +57,13 @@ test('零加权条目跳过并记录，不能除以零',()=>{
 test('详情保留全量配置，前八项外使用可展开内容且名称转义',()=>{
   const html=renderRows(Array.from({length:10},()=>({name:'<script>',share:.1})));
   assert.ok(html.includes('<details>'));assert.ok(html.includes('展开其他 2 项'));assert.ok(!html.includes('<script>'));
+  assert.ok(renderRows([{name:'noability',share:1}]).includes('无特性'));
+  const legacy=renderRows([{name:'Hardy:0/252/252/252/252/252',zh:'勤奋：0/252/252/252/252/252',share:1}],{legacySpreads:true});
+  assert.ok(legacy.includes('努力值'));assert.ok(!legacy.includes('勤奋'));assert.ok(!legacy.includes('Hardy'));
+});
+test('跨类别标识可翻译，但必须标注 API 类别并保留统计槽位',()=>{
+  const html=renderRows([{name:'faketears',share:1}],{kind:'ability'});
+  assert.ok(html.includes('假哭'));assert.ok(html.includes('招式标识'));
+  const normal=renderRows([{name:'metronome',share:1}],{kind:'item'});
+  assert.ok(normal.includes('节拍器'));assert.ok(!normal.includes('招式标识'));
 });

@@ -1,4 +1,4 @@
-import { renderRows, renderCounters } from './render.mjs';
+import { renderRows, renderCounters, configureNames } from './render.mjs';
 import { search } from './search.mjs';
 import { availableFormats, availableRatings, detailBucket } from './snapshots.mjs';
 const $ = id => document.getElementById(id);
@@ -42,8 +42,8 @@ async function selectPokemon(id) {
     const detail = await fetchDetail(id, currentIndex);
     if (version !== detailRevision) return;
     const entry = entries.find(entry => entry.id === id);
-    const groups = [['moves','常见招式'],['items','常见道具'],['abilities','常见特性'],['spreads','性格与 EV'],['teraTypes','太晶属性'],['teammates','常见队友']];
-    $('detail').innerHTML = `<article class="detail-card"><h2>${escape(entry.zh || entry.en)}</h2><div class="detail-sub">${escape(entry.en)} · ${escape(currentIndex.month)} · ${escape(currentIndex.format)} · ${currentIndex.rating}+</div><div class="metrics"><div><strong>${percent(entry.usage)}</strong><span>加权使用率</span></div><div><strong>#${entry.rank}</strong><span>环境排名</span></div></div>${groups.map(([key,title]) => `<section class="stat-group"><h3>${title}</h3>${detail[key]?.length ? renderRows(detail[key]) : '<p class="detail-note">此快照未提供该项统计。</p>'}</section>`).join('')}<section class="stat-group"><h3>Checks & Counters</h3>${detail.counters?.length ? renderCounters(detail.counters) : '<p class="detail-note">此快照未提供该项统计。</p>'}<p class="detail-note">克制统计来自历史遭遇，不等同于单挑胜率；chaos 未提供 KO 与换出比例的拆分。EV 顺序：HP / Atk / Def / SpA / SpD / Spe。</p></section><p class="detail-note">${currentIndex.demo ? '演示快照 · 非真实环境数据' : `来源：Smogon · 导入时间 ${escape(currentIndex.generatedAt)}`}</p></article>`;
+    const groups = [['moves','常见招式'],['items','常见道具'],['abilities','常见特性'],['spreads',/^gen[12]/.test(currentIndex.format)?'努力值（Showdown 表示）':'性格与 EV'],['teraTypes','太晶属性'],['teammates','常见队友']];
+    $('detail').innerHTML = `<article class="detail-card"><h2>${escape(entry.zh || entry.en)}</h2><div class="detail-sub">${escape(entry.en)} · ${escape(currentIndex.month)} · ${escape(currentIndex.format)} · ${currentIndex.rating}+</div><div class="metrics"><div><strong>${percent(entry.usage)}</strong><span>加权使用率</span></div><div><strong>#${entry.rank}</strong><span>环境排名</span></div></div>${groups.map(([key,title]) => `<section class="stat-group"><h3>${title}</h3>${detail[key]?.length ? renderRows(detail[key], {legacySpreads:key==='spreads'&&/^gen[12]/.test(currentIndex.format),kind:{moves:'move',items:'item',abilities:'ability',teraTypes:'type',teammates:'pokemon'}[key]}) : '<p class="detail-note">此快照未提供该项统计。</p>'}</section>`).join('')}<section class="stat-group"><h3>Checks & Counters</h3>${detail.counters?.length ? renderCounters(detail.counters) : '<p class="detail-note">此快照未提供该项统计。</p>'}<p class="detail-note">克制统计来自历史遭遇，不等同于单挑胜率；chaos 未提供 KO 与换出比例的拆分。EV 顺序：HP / Atk / Def / SpA / SpD / Spe。</p></section><p class="detail-note">${currentIndex.demo ? '演示快照 · 非真实环境数据' : `来源：Smogon · 导入时间 ${escape(currentIndex.generatedAt)}`}</p></article>`;
   } catch (error) { if (version === detailRevision) $('detail').textContent = error.message; }
 }
 async function load() {
@@ -72,6 +72,7 @@ $('list').addEventListener('click', event => {
 });
 try {
   [manifest,catalog] = await Promise.all([json('/public/data/manifest.json'),json('/public/data/catalog.json')]);
+  configureNames(catalog);
   options('month', [...new Set(manifest.snapshots.map(item => item.month))].filter(month => month !== 'demo').sort().reverse().map(value => [value,value]));
   updateFilters();
   ['month','format'].forEach(id => $(id).addEventListener('change', () => { updateFilters(); load(); }));
