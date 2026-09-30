@@ -18,7 +18,24 @@ try {
   await page.locator('#detail h2').waitFor();
   await page.locator('#format').selectOption('gen9championsuu');
   await page.locator('#detail h2').waitFor();
+  const independent=await page.evaluate(async()=>{
+    const [catalog,manifest]=await Promise.all(['/public/data/catalog.json','/public/data/manifest.json'].map(url=>fetch(url).then(r=>r.json())));
+    const current=manifest.snapshots.find(row=>row.month==='2026-08'&&row.format==='gen9championsuu'&&row.rating===1630);
+    const other=manifest.snapshots.find(row=>row.month==='2026-08'&&row.format==='gen9ou'&&row.rating===1825);
+    const [a,b]=await Promise.all([current,other].map(row=>fetch(row.directory+'/index.json').then(r=>r.json())));
+    const ids=new Set(a.pokemon.map(row=>row.id));
+    return b.pokemon.find(row=>!ids.has(row.id)&&catalog.pokemon.some(name=>name.id===row.id));
+  });
+  assert.ok(independent,'Fixture needs a Pokemon absent from Champions UU');
+  await page.locator('#search').fill(independent.en);
+  await page.locator('#list [data-id="'+independent.id+'"]').click();
+  await page.locator('#detail').filter({hasText:'未提供该宝可梦的统计'}).waitFor();
   await page.locator('#series').selectOption('gen9');
+  await page.locator('#format').selectOption('gen9ou');
+  await page.locator('#detail .metrics').waitFor();
+  assert.equal(await page.locator('#search').inputValue(),independent.en);
+  assert.ok((await page.locator('#detail').innerText()).includes(independent.en));
+  await page.locator('#search').fill('');
   await page.locator('#format').selectOption('gen9ou');
   assert.equal(await page.locator('#month option').count(),12);
   for(const query of ['赛富豪','Gholdengo','saifuhao','sai fu hao','sfh']) {
