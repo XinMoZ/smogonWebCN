@@ -1,12 +1,12 @@
 import { renderRows, renderCounters, configureNames } from './render.mjs';
 import { search } from './search.mjs';
-import { availableFormats, availableRatings, detailBucket } from './snapshots.mjs';
+import { availableFormats, availableRatings, availableSeries, availableMonths, formatLabel, detailBucket } from './snapshots.mjs';
 const $ = id => document.getElementById(id);
 let manifest, catalog, entries = [], currentIndex, revision = 0, detailRevision = 0;
 const chunks = new Map();
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const percent = value => `${(value * 100).toFixed(2)}%`;
-async function json(path) { const response = await fetch(path); if (!response.ok) throw Error('数据暂不可用，请稍后重试。'); return response.json(); }
+async function json(path) { const response = await fetch(path); if (!response.ok) { const body=await response.json().catch(()=>({})); throw Error(body.error || '数据暂不可用，请稍后重试。'); } return response.json(); }
 function options(id, values) { $(id).replaceChildren(...values.map(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; return option; })); }
 function renderList() {
   const kind = $('search-kind').value;
@@ -28,7 +28,7 @@ async function fetchDetail(id, index) {
 }
 function updateFilters() {
   const format = $('format').value || 'gen9ou', rating = Number($('rating').value || 1695);
-  options('format', availableFormats(manifest.snapshots, $('month').value).map(value => [value, manifest.formats[value] || value]));
+  options('format', availableFormats(manifest.snapshots, $('month').value, $('series').value).map(value => [value, formatLabel(value, manifest.formats[value] || value)]));
   if ([...$('format').options].some(option => option.value === format)) $('format').value = format;
   const ratings = availableRatings(manifest.snapshots, $('month').value, $('format').value);
   options('rating', ratings.map(value => [value, value === 0 ? '全部分段' : `${value}+`]));
@@ -43,20 +43,22 @@ async function selectPokemon(id) {
     if (version !== detailRevision) return;
     const entry = entries.find(entry => entry.id === id);
     const groups = [['moves','常见招式'],['items','常见道具'],['abilities','常见特性'],['spreads',/^gen[12]/.test(currentIndex.format)?'努力值（Showdown 表示）':'性格与 EV'],['teraTypes','太晶属性'],['teammates','常见队友']];
-    $('detail').innerHTML = `<article class="detail-card"><h2>${escape(entry.zh || entry.en)}</h2><div class="detail-sub">${escape(entry.en)} · ${escape(currentIndex.month)} · ${escape(currentIndex.format)} · ${currentIndex.rating}+</div><div class="metrics"><div><strong>${percent(entry.usage)}</strong><span>加权使用率</span></div><div><strong>#${entry.rank}</strong><span>环境排名</span></div></div>${groups.map(([key,title]) => `<section class="stat-group"><h3>${title}</h3>${detail[key]?.length ? renderRows(detail[key], {legacySpreads:key==='spreads'&&/^gen[12]/.test(currentIndex.format),kind:{moves:'move',items:'item',abilities:'ability',teraTypes:'type',teammates:'pokemon'}[key]}) : '<p class="detail-note">此快照未提供该项统计。</p>'}</section>`).join('')}<section class="stat-group"><h3>Checks & Counters</h3>${detail.counters?.length ? renderCounters(detail.counters) : '<p class="detail-note">此快照未提供该项统计。</p>'}<p class="detail-note">克制统计来自历史遭遇，不等同于单挑胜率；chaos 未提供 KO 与换出比例的拆分。EV 顺序：HP / Atk / Def / SpA / SpD / Spe。</p></section><p class="detail-note">${currentIndex.demo ? '演示快照 · 非真实环境数据' : `来源：Smogon · 导入时间 ${escape(currentIndex.generatedAt)}`}</p></article>`;
+    $('detail').innerHTML = `<article class="detail-card"><h2>${escape(entry.zh || entry.en)}</h2><div class="detail-sub">${escape(entry.en)} · ${escape(currentIndex.month)} · ${escape(formatLabel(currentIndex.format, manifest.formats[currentIndex.format]))} · ${currentIndex.rating}+</div><div class="metrics"><div><strong>${percent(entry.usage)}</strong><span>加权使用率</span></div><div><strong>#${entry.rank}</strong><span>环境排名</span></div></div>${groups.map(([key,title]) => `<section class="stat-group"><h3>${title}</h3>${detail[key]?.length ? renderRows(detail[key], {legacySpreads:key==='spreads'&&/^gen[12]/.test(currentIndex.format),kind:{moves:'move',items:'item',abilities:'ability',teraTypes:'type',teammates:'pokemon'}[key]}) : '<p class="detail-note">此快照未提供该项统计。</p>'}</section>`).join('')}<section class="stat-group"><h3>Checks & Counters</h3>${detail.counters?.length ? renderCounters(detail.counters) : '<p class="detail-note">此快照未提供该项统计。</p>'}<p class="detail-note">克制统计来自历史遭遇，不等同于单挑胜率；chaos 未提供 KO 与换出比例的拆分。EV 顺序：HP / Atk / Def / SpA / SpD / Spe。</p></section><p class="detail-note">${currentIndex.demo ? '演示快照 · 非真实环境数据' : `来源：Smogon · 导入时间 ${escape(currentIndex.generatedAt)}`}</p></article>`;
   } catch (error) { if (version === detailRevision) $('detail').textContent = error.message; }
 }
 async function load() {
-  const version = ++revision; ++detailRevision; entries = []; renderList(); $('detail').replaceChildren(); $('status').textContent = '正在加载环境数据…';
+  const previousEntries=entries,previousIndex=currentIndex;
+  const version = ++revision; ++detailRevision; $('status').textContent = '正在加载环境数据…';
   const snapshot = manifest.snapshots.find(item => item.month === $('month').value && item.format === $('format').value && String(item.rating) === $('rating').value);
   if (!snapshot) { $('status').textContent = '该组合暂无数据，请选择其他月份、规则或分段。'; return; }
   try {
+    if(snapshot.remote) $('status').textContent='正在从 Smogon 请求历史数据…';
     const index = await json(`${snapshot.directory}/index.json`);
     if (version !== revision) return;
-    currentIndex = { ...snapshot, ...index }; entries = index.pokemon; document.querySelector('.notice').textContent = index.demo ? '当前为演示数据，数值不代表真实天梯环境。' : `Smogon 官方月度统计 · ${snapshot.month} · ${snapshot.format} · ${snapshot.rating}+。数据按月发布；中文来自 PokéAPI，未收录的内容保留英文。`;
+    currentIndex = { ...snapshot, ...index }; entries = index.pokemon; document.querySelector('.notice').textContent = index.demo ? '当前为演示数据，数值不代表真实天梯环境。' : `Smogon 官方月度统计 · ${snapshot.month} · ${formatLabel(snapshot.format, manifest.formats[snapshot.format])} · ${snapshot.rating}+。数据按月发布；中文来自 PokéAPI，未收录的内容保留英文。`;
     renderList(); $('status').textContent = `${index.demo ? '演示快照' : 'Smogon 月度快照'} · ${snapshot.month} · ${entries.length} 只宝可梦`;
     if (entries.length && $('search-kind').value === 'pokemon') selectPokemon(entries[0].id);
-  } catch (error) { if (version === revision) $('status').textContent = error.message; }
+  } catch (error) { if (version === revision) { entries=previousEntries;currentIndex=previousIndex;renderList();$('status').textContent = error.message; } }
 }
 $('search').addEventListener('input', renderList);
 $('search-kind').addEventListener('change', () => { ++detailRevision; $('detail').replaceChildren(); renderList(); if ($('search-kind').value === 'pokemon' && entries.length) selectPokemon(entries[0].id); });
@@ -73,7 +75,21 @@ $('list').addEventListener('click', event => {
 try {
   [manifest,catalog] = await Promise.all([json('/public/data/manifest.json'),json('/public/data/catalog.json')]);
   configureNames(catalog);
-  options('month', [...new Set(manifest.snapshots.map(item => item.month))].filter(month => month !== 'demo').sort().reverse().map(value => [value,value]));
+  const available=await json('/public/data/available-snapshots.json');
+  const localKeys=new Set(manifest.snapshots.map(row=>`${row.month}/${row.format}/${row.rating}`));
+  for(const row of available.snapshots) if(!localKeys.has(`${row.month}/${row.format}/${row.rating}`)) {
+    manifest.snapshots.push({...row,remote:true,directory:`/api/stats/${row.month}/${row.format}-${row.rating}`});
+    manifest.formats[row.format]=row.label;
+  }
+  options('series', availableSeries(manifest.snapshots).map(value => [value,value==='champions'?'Champions':value==='other'?'其他规则':`第 ${value.slice(3)} 世代`]));
+  function updateMonths() {
+    const previous=$('month').value;
+    const months=availableMonths(manifest.snapshots,$('series').value);
+    options('month',months.map(value=>[value,value+(manifest.snapshots.some(row=>row.month===value&& !row.remote&&availableSeries([row]).includes($('series').value))?' · 本地':' · 按需获取')]));
+    if(months.includes(previous)) $('month').value=previous;
+  }
+  updateMonths();
+  $('series').addEventListener('change',()=>{updateMonths();updateFilters();load();});
   updateFilters();
   ['month','format'].forEach(id => $(id).addEventListener('change', () => { updateFilters(); load(); }));
   $('rating').addEventListener('change', load);

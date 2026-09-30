@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
+import { historyData } from './history-api.mjs';
 
 const root = resolve('.');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
@@ -8,6 +9,16 @@ http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname);
+    if(pathname.startsWith('/api/stats/')) {
+      if(req.method!=='GET') {res.writeHead(405).end();return;}
+      const match=pathname.match(/^\/api\/stats\/(\d{4}-\d{2})\/([a-z0-9]+)-(\d+)\/(index|details-([0-7]))\.json$/);
+      if(!match) {res.writeHead(400).end();return;}
+      try {
+        const value=await historyData(match[1],match[2],match[3],match[5]??null);
+        res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(value));
+      } catch(error) {res.writeHead(502,{'Content-Type':'application/json; charset=utf-8'}).end(JSON.stringify({error:`历史数据获取失败：${error.message}`}));}
+      return;
+    }
     const path = resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
     if (!path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
     // Only expose application assets, never project documents or raw imports.

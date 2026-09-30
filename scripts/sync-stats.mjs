@@ -1,10 +1,12 @@
-import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rename, readdir, rm } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
+import { createHash } from 'node:crypto';
 import { gzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import { fetchJSON, cachedFetch } from './network.mjs';
 import { parseFormats, isSixSingles } from './format-catalog.mjs';
 import { convert } from './import-stats.mjs';
-import { detailBucket } from '../src/snapshots.mjs';
+import { detailBucket, retainSnapshots } from '../src/snapshots.mjs';
 
 const save = async (path, value) => { await writeFile(path+'.tmp',JSON.stringify(value)+'\n','utf8'); await rename(path+'.tmp',path); };
 const compress=promisify(gzip);
@@ -16,23 +18,28 @@ export async function discover() {
   const snapshots = [], excluded = [];
   for (const month of months) {
     const listing = await cachedFetch(`https://www.smogon.com/stats/${month}/chaos/`);
-    for (const match of listing.matchAll(/href="(gen[a-z0-9]+)-(\d+)\.json"/g)) {
+    for (const match of listing.matchAll(/href="([a-z0-9]+)-(\d+)\.json"/g)) {
       const [_,format,rating] = match;
       if (!isSixSingles(format,definitions)) { excluded.push({month,format,rating:Number(rating)}); continue; }
       snapshots.push({month,format,rating:Number(rating),directory:`/public/stats/archive/${month}/${format}-${rating}`,source:`https://www.smogon.com/stats/${month}/chaos/${format}-${rating}.json`,label:definitions[format]?.name || format});
     }
   }
-  return {months,snapshots,excluded};
+  return {months,retention:{championsMonths:4,otherMonths:1},availableSnapshots:snapshots,snapshots:retainSnapshots(snapshots,months),excluded};
 }
 async function sync() {
   const catalog = JSON.parse(await readFile('public/data/catalog.json','utf8'));
   const names = Object.values(catalog).flat();
   const found = await discover();
   await save('public/data/sync-plan.json',found);
+  await save('public/data/available-snapshots.json',{months:found.months,snapshots:found.availableSnapshots});
   if (process.argv.includes('--discover-only')) { console.log(`${found.months.join(', ')}; ${found.snapshots.length} snapshots`); return; }
   const report={startedAt:new Date().toISOString(),months:found.months,requested:found.snapshots.length,completed:0,failures:[],skippedEntries:0};
   let manifest=JSON.parse(await readFile('public/data/manifest.json','utf8'));
   manifest.schemaVersion=2;
+  manifest.retention=found.retention;
+  const allowed=new Set(found.snapshots.map(row=>`${row.month}/${row.format}/${row.rating}`));
+  manifest.snapshots=manifest.snapshots.filter(row=>row.month==='demo'||allowed.has(`${row.month}/${row.format}/${row.rating}`));
+  manifest.formats=Object.fromEntries(found.snapshots.map(row=>[row.format,row.label]));
   let cursor=0;
   // Prefer current OU, then current other formats, then history.
   const jobs=found.snapshots.sort((a,b)=>b.month.localeCompare(a.month) || (a.format==='gen9ou'?-1:b.format==='gen9ou'?1:a.format.localeCompare(b.format)) || a.rating-b.rating);
@@ -65,6 +72,21 @@ async function sync() {
   await Promise.all(Array.from({length:4},worker));
   manifest.snapshots.sort((a,b)=>b.month.localeCompare(a.month)||a.format.localeCompare(b.format)||a.rating-b.rating);
   await save('public/data/manifest.json',manifest);
+  if(!report.failures.length) {
+    const archiveRoot=resolve('public/stats/archive');
+    const retained=new Set(manifest.snapshots.map(row=>resolve('.'+row.directory)));
+    for(const month of await readdir(archiveRoot)) {
+      if(!/^\d{4}-\d{2}$/.test(month)) continue;
+      for(const folder of await readdir(resolve(archiveRoot,month))) {
+        if(!/^[a-z0-9]+-\d+$/.test(folder)) continue;
+        const target=resolve(archiveRoot,month,folder);
+        if(!target.startsWith(archiveRoot+sep)||retained.has(target)) continue;
+        await rm(target,{recursive:true});
+        const source=`https://www.smogon.com/stats/${month}/chaos/${folder}.json`;
+        await rm(`data/raw/cache/${createHash('sha256').update(source).digest('hex')}.txt`,{force:true});
+      }
+    }
+  }
   report.finishedAt=new Date().toISOString();
   await save('public/data/sync-report.json',report);
   console.log(JSON.stringify({requested:report.requested,completed:report.completed,failures:report.failures.length,skippedEntries:report.skippedEntries}));

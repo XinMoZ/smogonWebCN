@@ -12,6 +12,15 @@ try {
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:5173/');
   await page.locator('#list .pokemon').first().waitFor();
+  assert.equal(await page.locator('#series').inputValue(),'champions');
+  assert.equal(await page.locator('#format').inputValue(),'gen9championsou');
+  assert.deepEqual(await page.locator('#month option').evaluateAll(rows=>rows.map(row=>row.value)),['2026-08','2026-07','2026-06','2026-05','2026-04']);
+  await page.locator('#detail h2').waitFor();
+  await page.locator('#format').selectOption('gen9championsuu');
+  await page.locator('#detail h2').waitFor();
+  await page.locator('#series').selectOption('gen9');
+  await page.locator('#format').selectOption('gen9ou');
+  assert.equal(await page.locator('#month option').count(),12);
   for(const query of ['赛富豪','Gholdengo','saifuhao','sai fu hao','sfh']) {
     await page.locator('#search').fill(query);
     const target=page.locator('#list [data-id="gholdengo"]');
@@ -40,18 +49,21 @@ try {
   await page.setViewportSize({width:390,height:844});
   await page.locator('#search-kind').selectOption('pokemon');
   await page.locator('#search').fill('');
-  await page.locator('#month').selectOption('2025-09');
+  await page.locator('#series').selectOption('gen3');
+  await page.locator('#month').selectOption('2026-08');
   await page.locator('#format').selectOption('gen3ou');
   await page.locator('#search').fill('banjilasi');
   await page.locator('#list [data-id="tyranitar"]').click();
   await page.locator('#detail h2').filter({hasText:'班基拉斯'}).waitFor();
   assert.ok((await page.locator('#detail').innerText()).includes('扬沙'));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  await page.locator('#series').selectOption('gen2');
   await page.locator('#format').selectOption('gen2ou');
   await page.locator('#list [data-id="tyranitar"]').click();
   await page.locator('#detail h3').filter({hasText:'努力值（Showdown 表示）'}).waitFor();
   assert.ok(!(await page.locator('#detail').innerText()).includes('勤奋'));
   await page.locator('#search').fill('');
+  await page.locator('#series').selectOption('gen1');
   await page.locator('#format').selectOption('gen1ou');
   await page.locator('#search').fill('tauros');
   await page.locator('#list [data-id="tauros"]').click();
