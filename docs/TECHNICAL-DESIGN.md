@@ -1,5 +1,7 @@
 # 技术设计：中文 Pokémon Showdown Singles 资料工具
 
+> 当前范围已调整为 Champions 本地 4 个月、其他规则本地 1 个月，历史按需获取。以下较早的全量 12 个月记录保留为实施历史，当前行为以 [Champions 与历史查询](CHAMPIONS-HISTORY.md) 为准。
+
 ## 实现状态更新（2026-09-30）
 
 最近 12 个月全规则同步、API 全量中文词典、构建期拼音索引和八块压缩详情已实现，设计与运行细节以 [DATA-PIPELINE.md](DATA-PIPELINE.md) 为准。本文件后续章节保留最初原型决策背景。历史克制字段 `[n,p,d]` 和新对象字段 `{n,p,d}` 已兼容；初版关于 score/KO/switch 数组的假设已废弃。
