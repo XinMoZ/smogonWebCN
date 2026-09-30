@@ -41,6 +41,14 @@ test('实体类型避免同 ID 覆盖，并翻译性格和 EV',()=>{
   assert.equal(result.details.gholdengo.items[0].zh,'讲究围巾');
   assert.equal(result.details.gholdengo.spreads[0].zh,'胆小：0/0/0/252/4/252');
 });
+test('Showdown Z晶石、大葱与觉醒力量变体关联 API 中文名',()=>{
+  const result=convert({info:{},data:{Gholdengo:{usage:.2,'Raw count':100,Abilities:{goodasgold:80},Items:{ghostiumz:30,leek:20,roseliberry:10},Moves:{hiddenpowerice:40,'':80}}}},Object.values(catalog).flat());
+  assert.equal(result.details.gholdengo.items[0].zh,'幽灵Ｚ');
+  assert.equal(result.details.gholdengo.items[1].zh,'大葱');
+  assert.equal(result.details.gholdengo.items[2].zh,'洛玫果');
+  assert.equal(result.details.gholdengo.moves[0].zh,'空招式位（按空位计数）');
+  assert.equal(result.details.gholdengo.moves[1].zh,'觉醒力量（冰）');
+});
 test('零加权条目跳过并记录，不能除以零',()=>{
   const result=convert({info:{},data:{Pikachu:{usage:0,'Raw count':1,Abilities:{static:0}}}});
   assert.equal(result.pokemon.length,0);assert.equal(result.skipped[0].id,'pikachu');

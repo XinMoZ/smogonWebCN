@@ -1,13 +1,15 @@
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
-import { gzipSync } from 'node:zlib';
+import { gzip } from 'node:zlib';
+import { promisify } from 'node:util';
 import { fetchJSON, cachedFetch } from './network.mjs';
 import { parseFormats, isSixSingles } from './format-catalog.mjs';
 import { convert } from './import-stats.mjs';
 import { detailBucket } from '../src/snapshots.mjs';
 
 const save = async (path, value) => { await writeFile(path+'.tmp',JSON.stringify(value)+'\n','utf8'); await rename(path+'.tmp',path); };
+const compress=promisify(gzip);
 export async function discover() {
-  const root = await cachedFetch('https://www.smogon.com/stats/');
+  const root = await cachedFetch('https://www.smogon.com/stats/', {refresh:true});
   const months = [...new Set([...root.matchAll(/href="(\d{4}-\d{2})\/"/g)].map(match=>match[1]))].sort().reverse().slice(0,12);
   if (months.length !== 12) throw Error('未能发现完整的 12 个已发布月份。');
   const definitions = parseFormats(await cachedFetch('https://raw.githubusercontent.com/smogon/pokemon-showdown/master/config/formats.ts'));
@@ -41,7 +43,7 @@ async function sync() {
         const path='.'+snapshot.directory;
         let existing;
         try {existing=JSON.parse(await readFile(path+'/index.json','utf8'));} catch {}
-        if (!existing || existing.localizationVersion!==3) {
+        if (!existing || existing.localizationVersion!==4) {
           const raw=await fetchJSON(snapshot.source);
           if(raw.info.metagame!==snapshot.format || raw.info.cutoff!==snapshot.rating) throw Error('源文件与目录不匹配');
           const result=convert(raw,names);
@@ -49,8 +51,8 @@ async function sync() {
           await mkdir(path,{recursive:true});
           const buckets=Array.from({length:8},()=>({}));
           for(const [id,detail] of Object.entries(result.details)) buckets[detailBucket(id)][id]=detail;
-          for(let i=0;i<8;i++) await writeFile(`${path}/details-${i}.json.gz`,gzipSync(JSON.stringify(buckets[i])));
-          await save(path+'/index.json',{demo:false,localizationVersion:3,detailLayout:'buckets-v1',generatedAt:new Date().toISOString(),source:snapshot.source,battles:raw.info['number of battles'],skipped:result.skipped,pokemon:result.pokemon});
+          await Promise.all(buckets.map(async (bucket,i)=>writeFile(`${path}/details-${i}.json.gz`,await compress(JSON.stringify(bucket)))));
+          await save(path+'/index.json',{demo:false,localizationVersion:4,detailLayout:'buckets-v1',generatedAt:new Date().toISOString(),source:snapshot.source,battles:raw.info['number of battles'],skipped:result.skipped,pokemon:result.pokemon});
         }
         // No await between reading and replacing shared manifest state.
         manifest.snapshots=manifest.snapshots.filter(item=>!(item.month===snapshot.month&&item.format===snapshot.format&&item.rating===snapshot.rating));

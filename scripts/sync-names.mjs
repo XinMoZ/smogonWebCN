@@ -6,7 +6,7 @@ import { toId } from '../src/search.mjs';
 const endpoint = 'https://graphql.pokeapi.co/v1beta2';
 export function indexed(entry) {
   if (!entry.zh) return entry;
-  const syllables = pinyin(entry.zh, { toneType: 'none', type: 'array', nonZh: 'consecutive' });
+  const syllables = pinyin(entry.zh.normalize('NFKC'), { toneType: 'none', type: 'array', nonZh: 'consecutive' });
   return { ...entry, pinyin: syllables.join(' '), initials: syllables.map(word => /^[a-z]/i.test(word) ? word[0] : '').join('') };
 }
 const save = (path, data) => writeFile(path, JSON.stringify(data) + '\n', 'utf8');
@@ -47,11 +47,20 @@ export async function syncNames() {
   const catalog = { pokemon };
   for (const [kind, table, field] of [['move','move','movenames'],['item','item','itemnames'],['ability','ability','abilitynames'],['nature','nature','naturenames'],['type','type','typenames']]) {
     const rows = (await fetchJSON(endpoint, { query: `{ ${table} { id name ${field}${languages} { name language_id } } }` })).data[table];
-    catalog[kind] = rows.map(row => indexed({ id:toId(row.name), kind, ...display(row,field) }));
+    const unique = new Map();
+    for(const row of rows) {
+      const entry=indexed({ id:toId(row.name), kind, ...display(row,field) });
+      if(!unique.has(entry.id) || (!unique.get(entry.id).zh && entry.zh)) unique.set(entry.id,entry);
+    }
+    catalog[kind] = [...unique.values()];
   }
   // Canonical Smogon pseudo-values have no PokeAPI entry.
   catalog.item.push(indexed({id:'nothing',kind:'item',en:'None',zh:'无道具'}));
   catalog.move.push(indexed({id:'nothing',kind:'move',en:'None',zh:'无招式'}));
+  const hidden=catalog.move.find(row=>row.id==='hiddenpower');
+  for(const type of catalog.type.filter(row=>!['normal','fairy','stellar','unknown','shadow'].includes(row.id))) {
+    catalog.move.push(indexed({id:`hiddenpower${type.id}`,kind:'move',en:`${hidden.en} ${type.en}`,zh:hidden.zh && type.zh ? `${hidden.zh}（${type.zh}）` : undefined}));
+  }
   await save('public/data/names.json',pokemon);
   await save('public/data/catalog.json',catalog);
   const report = { generatedAt:new Date().toISOString(), source:endpoint, counts:Object.fromEntries(Object.entries(catalog).map(([kind,rows])=>[kind,{total:rows.length,chinese:rows.filter(row=>row.zh).length}])), missingPokemon:pokemon.filter(row=>!row.zh || row.partialTranslation).map(row=>({id:row.id,en:row.en,zh:row.zh})) };

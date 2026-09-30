@@ -4,7 +4,11 @@ import { toId } from '../src/search.mjs';
 
 export function convert(raw, names = []) {
   if (!raw.data || typeof raw.data !== 'object' || !raw.info) throw Error('需要 Smogon chaos JSON（info + data）。');
-  const dictionary = new Map(names.map(entry => [`${entry.kind || 'pokemon'}:${entry.id}`, entry]));
+  const dictionary = new Map();
+  for(const entry of names) for(const id of [entry.id,toId(entry.en)]) {
+    const key=`${entry.kind || 'pokemon'}:${id}`;
+    if(!dictionary.has(key) || (!dictionary.get(key).zh && entry.zh)) dictionary.set(key,entry);
+  }
   const get = (kind,name) => dictionary.get(`${kind}:${toId(name)}`);
   const details = {};
   const skipped = [];
@@ -19,8 +23,9 @@ export function convert(raw, names = []) {
       const kind={Moves:'move',Items:'item',Abilities:'ability','Tera Types':'type',Teammates:'pokemon'}[key];
       const localized = get(kind,name);
       const [nature,evs]=name.split(':');
-      const zh=key==='Spreads'&&get('nature',nature)?.zh ? `${get('nature',nature).zh}：${evs}` : localized?.zh;
-      return { name:localized?.en || name, zh, share: count / weighted };
+      const emptyMove=key==='Moves'&&name==='';
+      const zh=emptyMove?'空招式位（按空位计数）':key==='Spreads'&&get('nature',nature)?.zh ? `${get('nature',nature).zh}：${evs}` : localized?.zh;
+      return { name:emptyMove?'Unused move slots':localized?.en || name, zh, share: count / weighted };
     }).sort((a,b) => b.share - a.share);
     if (details[id]) throw Error(`重复 Showdown ID：${id}`);
     const counters = Object.entries(stats['Checks and Counters'] || {}).map(([name, original]) => {
