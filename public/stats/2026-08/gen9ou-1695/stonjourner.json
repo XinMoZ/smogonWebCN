@@ -1,0 +1,760 @@
+{
+  "id": "stonjourner",
+  "moves": [
+    {
+      "name": "rockpolish",
+      "share": 0.9996232288105441
+    },
+    {
+      "name": "rockslide",
+      "share": 0.9955667081956812
+    },
+    {
+      "name": "curse",
+      "share": 0.9955230420801624
+    },
+    {
+      "name": "block",
+      "share": 0.9955230420801624
+    },
+    {
+      "name": "bodypress",
+      "share": 0.004345275748087427
+    },
+    {
+      "name": "heavyslam",
+      "share": 0.004158882211989122
+    },
+    {
+      "name": "irondefense",
+      "share": 0.004080926554501589
+    },
+    {
+      "name": "stealthrock",
+      "share": 0.0002643491941723231
+    },
+    {
+      "name": "endeavor",
+      "share": 0.00026434919327958227
+    },
+    {
+      "name": "endure",
+      "share": 0.00026434919327958227
+    },
+    {
+      "name": "heatcrash",
+      "share": 0.00012772134478741432
+    },
+    {
+      "name": "earthquake",
+      "share": 0.00011820917291873403
+    },
+    {
+      "name": "stoneedge",
+      "share": 0.00008389903157337295
+    },
+    {
+      "name": "lowsweep",
+      "share": 0.000043666115518754405
+    },
+    {
+      "name": "rockblast",
+      "share": 0.000004117024611939866
+    },
+    {
+      "name": "meteorbeam",
+      "share": 0.000004117024024287429
+    },
+    {
+      "name": "stompingtantrum",
+      "share": 0.000004117024018650586
+    },
+    {
+      "name": "rocktomb",
+      "share": 5.870686214679522e-13
+    },
+    {
+      "name": "bodyslam",
+      "share": 4.59632819527696e-14
+    },
+    {
+      "name": "lowkick",
+      "share": 4.59632819527696e-14
+    },
+    {
+      "name": "powergem",
+      "share": 5.6368434881384315e-15
+    },
+    {
+      "name": "protect",
+      "share": 0
+    },
+    {
+      "name": "substitute",
+      "share": 0
+    }
+  ],
+  "items": [
+    {
+      "name": "leftovers",
+      "share": 0.9593064227931425
+    },
+    {
+      "name": "airballoon",
+      "share": 0.040297389644770636
+    },
+    {
+      "name": "focussash",
+      "share": 0.00018860997319319748
+    },
+    {
+      "name": "custapberry",
+      "share": 0.00007573922039205702
+    },
+    {
+      "name": "choiceband",
+      "share": 0.00006327126817046748
+    },
+    {
+      "name": "lumberry",
+      "share": 0.00004382231286240588
+    },
+    {
+      "name": "lifeorb",
+      "share": 0.000019416372324431582
+    },
+    {
+      "name": "nothing",
+      "share": 0.000004117024018650586
+    },
+    {
+      "name": "choicescarf",
+      "share": 0.000001211391078473883
+    },
+    {
+      "name": "assaultvest",
+      "share": 4.59632819527696e-14
+    },
+    {
+      "name": "expertbelt",
+      "share": 5.838159327000518e-16
+    },
+    {
+      "name": "rockyhelmet",
+      "share": 0
+    },
+    {
+      "name": "loadeddice",
+      "share": 0
+    }
+  ],
+  "abilities": [
+    {
+      "name": "powerspot",
+      "share": 1
+    }
+  ],
+  "spreads": [
+    {
+      "name": "Adamant:4/252/252/0/0/0",
+      "share": 0.9955230420801624
+    },
+    {
+      "name": "Impish:252/4/252/0/0/0",
+      "share": 0.00434511955043752
+    },
+    {
+      "name": "Adamant:252/252/0/0/4/0",
+      "share": 0.00006327126817046748
+    },
+    {
+      "name": "Adamant:252/252/0/0/0/0",
+      "share": 0.000043666115518754405
+    },
+    {
+      "name": "Jolly:0/252/0/0/0/252",
+      "share": 0.000010060398104491157
+    },
+    {
+      "name": "Adamant:4/252/0/0/0/252",
+      "share": 0.000009355974219940423
+    },
+    {
+      "name": "Hardy:252/0/0/0/0/0",
+      "share": 0.000004117024018650586
+    },
+    {
+      "name": "Jolly:0/252/0/0/4/252",
+      "share": 0.000001211391078473883
+    },
+    {
+      "name": "Hardy:132/120/144/0/112/0",
+      "share": 1.5619734365147306e-7
+    },
+    {
+      "name": "Hardy:132/80/88/116/80/12",
+      "share": 5.870686214679522e-13
+    },
+    {
+      "name": "Adamant:252/4/0/0/0/252",
+      "share": 3.056722178470823e-13
+    },
+    {
+      "name": "Careful:252/4/0/0/252/0",
+      "share": 4.59632819527696e-14
+    },
+    {
+      "name": "Hardy:68/68/52/196/0/120",
+      "share": 5.6368434881384315e-15
+    },
+    {
+      "name": "Impish:160/0/252/0/0/96",
+      "share": 5.838159327000518e-16
+    },
+    {
+      "name": "Hardy:132/212/164/0/0/0",
+      "share": 0
+    },
+    {
+      "name": "Adamant:0/56/200/0/0/252",
+      "share": 0
+    },
+    {
+      "name": "Brave:252/252/0/0/0/0",
+      "share": 0
+    },
+    {
+      "name": "Adamant:0/252/0/0/0/252",
+      "share": 0
+    },
+    {
+      "name": "Jolly:4/252/0/0/0/252",
+      "share": 0
+    },
+    {
+      "name": "Relaxed:248/0/252/0/0/0",
+      "share": 0
+    },
+    {
+      "name": "Careful:4/0/252/0/252/0",
+      "share": 0
+    },
+    {
+      "name": "Hardy:0/252/4/0/0/252",
+      "share": 0
+    }
+  ],
+  "teraTypes": [
+    {
+      "name": "bug",
+      "share": 0.775529321443006
+    },
+    {
+      "name": "flying",
+      "share": 0.1797596022605618
+    },
+    {
+      "name": "fairy",
+      "share": 0.04034105576028375
+    },
+    {
+      "name": "ghost",
+      "share": 0.004080770357157938
+    },
+    {
+      "name": "grass",
+      "share": 0.00026434919327958227
+    },
+    {
+      "name": "rock",
+      "share": 0.00001347299918351579
+    },
+    {
+      "name": "fire",
+      "share": 0.000010216595448142631
+    },
+    {
+      "name": "ground",
+      "share": 0.000001211391078473883
+    },
+    {
+      "name": "water",
+      "share": 0
+    }
+  ],
+  "teammates": [
+    {
+      "name": "Gholdengo",
+      "zh": "赛富豪",
+      "share": 0.9504005355904196
+    },
+    {
+      "name": "Zamazenta",
+      "share": 0.9504005355898324
+    },
+    {
+      "name": "Raging Bolt",
+      "share": 0.8158823946162459
+    },
+    {
+      "name": "Kleavor",
+      "share": 0.675454374761689
+    },
+    {
+      "name": "Samurott-Hisui",
+      "share": 0.6457198641116371
+    },
+    {
+      "name": "Great Tusk",
+      "zh": "雄伟牙",
+      "share": 0.2749461608281435
+    },
+    {
+      "name": "Ninetales-Alola",
+      "share": 0.1345738245020616
+    },
+    {
+      "name": "Klefki",
+      "share": 0.1345738245020616
+    },
+    {
+      "name": "Okidogi",
+      "share": 0.08801797470953672
+    },
+    {
+      "name": "Landorus-Therian",
+      "zh": "土地云（灵兽）",
+      "share": 0.08208887226659718
+    },
+    {
+      "name": "Maushold",
+      "share": 0.0037444611681451113
+    },
+    {
+      "name": "Kilowattrel",
+      "share": 0.0037444611681451113
+    },
+    {
+      "name": "Alomomola",
+      "share": 0.0037444611681451113
+    },
+    {
+      "name": "Empoleon",
+      "share": 0.0037444611681451113
+    },
+    {
+      "name": "Hariyama",
+      "share": 0.002558494747722593
+    },
+    {
+      "name": "Frosmoth",
+      "share": 0.001185966420422518
+    },
+    {
+      "name": "Sandslash-Alola",
+      "share": 0.00026434919332554555
+    },
+    {
+      "name": "Oricorio-Sensu",
+      "share": 0.00026434919327958227
+    },
+    {
+      "name": "Gumshoos",
+      "share": 0.00026434919327958227
+    },
+    {
+      "name": "Ribombee",
+      "share": 0.00026434919327958227
+    },
+    {
+      "name": "Kommo-o",
+      "share": 0.00026434919327958227
+    },
+    {
+      "name": "Rampardos",
+      "share": 0.00005568352847476859
+    },
+    {
+      "name": "Walking Wake",
+      "share": 0.00005568352847476859
+    },
+    {
+      "name": "Bastiodon",
+      "share": 0.00005568352847476859
+    },
+    {
+      "name": "Tropius",
+      "share": 0.00005568352847476859
+    },
+    {
+      "name": "Golem",
+      "share": 0.00004382231286240588
+    },
+    {
+      "name": "Sudowoodo",
+      "share": 0.000043666115518754405
+    },
+    {
+      "name": "Flamigo",
+      "share": 0.000043666115518754405
+    },
+    {
+      "name": "Komala",
+      "share": 0.000043666115518754405
+    },
+    {
+      "name": "Azumarill",
+      "share": 0.000043666115518754405
+    },
+    {
+      "name": "Hippowdon",
+      "share": 0.000016685616887327255
+    },
+    {
+      "name": "Excadrill",
+      "share": 0.000016685616887327255
+    },
+    {
+      "name": "Corviknight",
+      "share": 0.000011265201574615758
+    },
+    {
+      "name": "Dragapult",
+      "zh": "多龙巴鲁托",
+      "share": 0.000009355974219940423
+    },
+    {
+      "name": "Kyurem",
+      "share": 0.000009355974219940423
+    },
+    {
+      "name": "Araquanid",
+      "share": 0.000007329642667386832
+    },
+    {
+      "name": "Gastrodon",
+      "share": 0.000005420415312711498
+    },
+    {
+      "name": "Rillaboom",
+      "share": 0.000005420415312711498
+    },
+    {
+      "name": "Goodra-Hisui",
+      "share": 0.000001909227354675335
+    },
+    {
+      "name": "Camerupt",
+      "share": 0.000001211391078473883
+    },
+    {
+      "name": "Ampharos",
+      "share": 0.000001211391078473883
+    },
+    {
+      "name": "Banette",
+      "share": 0.000001211391078473883
+    },
+    {
+      "name": "Clefairy",
+      "share": 8.932563684119029e-7
+    },
+    {
+      "name": "Frogadier",
+      "share": 8.932563684119029e-7
+    },
+    {
+      "name": "Greninja",
+      "share": 3.1813471006198004e-7
+    },
+    {
+      "name": "Pikachu",
+      "share": 3.1813471006198004e-7
+    },
+    {
+      "name": "Dragonite",
+      "share": 1.5619793072009452e-7
+    },
+    {
+      "name": "Jolteon",
+      "share": 1.5619734423528898e-7
+    },
+    {
+      "name": "Rhydon",
+      "share": 1.5619734365147306e-7
+    },
+    {
+      "name": "Golduck",
+      "share": 1.5619734365147306e-7
+    },
+    {
+      "name": "Moltres",
+      "share": 5.870686214679522e-13
+    },
+    {
+      "name": "Meowscarada",
+      "share": 5.870686214679522e-13
+    },
+    {
+      "name": "Mareanie",
+      "share": 5.870686214679522e-13
+    },
+    {
+      "name": "Flygon",
+      "share": 3.056722178470823e-13
+    },
+    {
+      "name": "Charizard",
+      "share": 3.056722178470823e-13
+    },
+    {
+      "name": "Oinkologne",
+      "share": 3.056722178470823e-13
+    },
+    {
+      "name": "Clodsire",
+      "share": 3.056722178470823e-13
+    },
+    {
+      "name": "Squirtle",
+      "share": 3.056722178470823e-13
+    },
+    {
+      "name": "Chansey",
+      "share": 5.160012544090803e-14
+    },
+    {
+      "name": "Dugtrio-Alola",
+      "share": 4.59632819527696e-14
+    },
+    {
+      "name": "Wigglytuff",
+      "share": 4.59632819527696e-14
+    },
+    {
+      "name": "Spiritomb",
+      "share": 4.59632819527696e-14
+    },
+    {
+      "name": "Diglett",
+      "share": 5.6368434881384315e-15
+    },
+    {
+      "name": "Happiny",
+      "share": 5.6368434881384315e-15
+    },
+    {
+      "name": "Sandshrew-Alola",
+      "share": 5.6368434881384315e-15
+    },
+    {
+      "name": "Munchlax",
+      "share": 5.6368434881384315e-15
+    },
+    {
+      "name": "Overqwil",
+      "share": 5.838159327000518e-16
+    },
+    {
+      "name": "Azelf",
+      "share": 5.838159327000518e-16
+    },
+    {
+      "name": "Slaking",
+      "share": 5.838159327000518e-16
+    },
+    {
+      "name": "Lurantis",
+      "share": 5.838159327000518e-16
+    },
+    {
+      "name": "Breloom",
+      "share": 0
+    },
+    {
+      "name": "Mamoswine",
+      "share": 0
+    },
+    {
+      "name": "Volbeat",
+      "share": 0
+    },
+    {
+      "name": "Scyther",
+      "share": 0
+    },
+    {
+      "name": "Whimsicott",
+      "share": 0
+    },
+    {
+      "name": "Torkoal",
+      "share": 0
+    },
+    {
+      "name": "Toxtricity",
+      "share": 0
+    },
+    {
+      "name": "Electivire",
+      "share": 0
+    },
+    {
+      "name": "Kingdra",
+      "share": 0
+    },
+    {
+      "name": "Pelipper",
+      "share": 0
+    },
+    {
+      "name": "Weezing-Galar",
+      "share": 0
+    },
+    {
+      "name": "Porygon-Z",
+      "share": 0
+    },
+    {
+      "name": "Venusaur",
+      "share": 0
+    },
+    {
+      "name": "Bellibolt",
+      "share": 0
+    },
+    {
+      "name": "Cramorant",
+      "share": 0
+    },
+    {
+      "name": "Cacturne",
+      "share": 0
+    },
+    {
+      "name": "Eiscue",
+      "share": 0
+    },
+    {
+      "name": "Rhyperior",
+      "share": 0
+    },
+    {
+      "name": "Klawf",
+      "share": 0
+    },
+    {
+      "name": "Drednaw",
+      "share": 0
+    },
+    {
+      "name": "Lycanroc-Dusk",
+      "share": 0
+    },
+    {
+      "name": "Glastrier",
+      "share": 0
+    },
+    {
+      "name": "Slowking-Galar",
+      "share": 0
+    },
+    {
+      "name": "Alcremie",
+      "share": 0
+    },
+    {
+      "name": "Zapdos-Galar",
+      "share": 0
+    },
+    {
+      "name": "Sandy Shocks",
+      "share": 0
+    },
+    {
+      "name": "empty",
+      "share": 0
+    },
+    {
+      "name": "Bonsly",
+      "share": 0
+    },
+    {
+      "name": "Steenee",
+      "share": 0
+    },
+    {
+      "name": "Hatterene",
+      "share": 0
+    },
+    {
+      "name": "Flapple",
+      "share": 0
+    },
+    {
+      "name": "Falinks",
+      "share": 0
+    },
+    {
+      "name": "Galvantula",
+      "share": 0
+    },
+    {
+      "name": "Milotic",
+      "share": 0
+    },
+    {
+      "name": "Coalossal",
+      "share": 0
+    },
+    {
+      "name": "Mudsdale",
+      "share": 0
+    },
+    {
+      "name": "Persian-Alola",
+      "share": 0
+    },
+    {
+      "name": "Diancie",
+      "share": 0
+    },
+    {
+      "name": "Cloyster",
+      "share": 0
+    },
+    {
+      "name": "Toxapex",
+      "share": 0
+    },
+    {
+      "name": "Heatran",
+      "share": 0
+    },
+    {
+      "name": "Palossand",
+      "share": 0
+    },
+    {
+      "name": "Krookodile",
+      "share": 0
+    },
+    {
+      "name": "Garchomp",
+      "share": 0
+    },
+    {
+      "name": "Rotom-Mow",
+      "share": 0
+    },
+    {
+      "name": "Froslass",
+      "share": 0
+    },
+    {
+      "name": "Copperajah",
+      "share": 0
+    }
+  ],
+  "counters": []
+}

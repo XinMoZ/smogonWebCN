@@ -1,0 +1,32 @@
+{
+  "source": "https://www.smogon.com/stats/2026-08/chaos/gen9ou-1695.json",
+  "info": {
+    "metagame": "gen9ou",
+    "cutoff": 1695,
+    "cutoff deviation": 0,
+    "team type": null,
+    "number of battles": 730502
+  },
+  "data": {
+    "Gholdengo": {
+      "usage": 0.2837898,
+      "Raw count": 351131,
+      "Abilities": {
+        "goodasgold": 52112.494038889585
+      },
+      "Items": {
+        "choicescarf": 20891.05381751455
+      },
+      "Moves": {
+        "shadowball": 45185.74262837035
+      },
+      "Checks and Counters": {
+        "Gliscor": {
+          "n": 3185.878305632003,
+          "p": 0.44646909561163106,
+          "d": 0.008807487725151317
+        }
+      }
+    }
+  }
+}

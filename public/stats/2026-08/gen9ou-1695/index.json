@@ -1,0 +1,1773 @@
+{
+  "demo": false,
+  "generatedAt": "2026-09-30T05:36:21.273Z",
+  "source": "https://www.smogon.com/stats/2026-08/chaos/gen9ou-1695.json",
+  "pokemon": [
+    {
+      "id": "greattusk",
+      "en": "Great Tusk",
+      "zh": "雄伟牙",
+      "pinyin": "xiong wei ya",
+      "initials": "xwy",
+      "usage": 0.3392137,
+      "rank": 1
+    },
+    {
+      "id": "kingambit",
+      "en": "Kingambit",
+      "zh": "仆刀将军",
+      "pinyin": "pu dao jiang jun",
+      "initials": "pdjj",
+      "usage": 0.2848102,
+      "rank": 2
+    },
+    {
+      "id": "gholdengo",
+      "en": "Gholdengo",
+      "zh": "赛富豪",
+      "pinyin": "sai fu hao",
+      "initials": "sfh",
+      "usage": 0.2837898,
+      "rank": 3
+    },
+    {
+      "id": "zamazenta",
+      "en": "Zamazenta",
+      "usage": 0.228597,
+      "rank": 4
+    },
+    {
+      "id": "ogerponwellspring",
+      "en": "Ogerpon-Wellspring",
+      "usage": 0.211902,
+      "rank": 5
+    },
+    {
+      "id": "dragonite",
+      "en": "Dragonite",
+      "usage": 0.2113554,
+      "rank": 6
+    },
+    {
+      "id": "ragingbolt",
+      "en": "Raging Bolt",
+      "usage": 0.18311,
+      "rank": 7
+    },
+    {
+      "id": "kyurem",
+      "en": "Kyurem",
+      "usage": 0.177363,
+      "rank": 8
+    },
+    {
+      "id": "ironvaliant",
+      "en": "Iron Valiant",
+      "usage": 0.1659982,
+      "rank": 9
+    },
+    {
+      "id": "samurotthisui",
+      "en": "Samurott-Hisui",
+      "usage": 0.1579039,
+      "rank": 10
+    },
+    {
+      "id": "slowkinggalar",
+      "en": "Slowking-Galar",
+      "usage": 0.1429968,
+      "rank": 11
+    },
+    {
+      "id": "glimmora",
+      "en": "Glimmora",
+      "usage": 0.1379091,
+      "rank": 12
+    },
+    {
+      "id": "cinderace",
+      "en": "Cinderace",
+      "usage": 0.1354336,
+      "rank": 13
+    },
+    {
+      "id": "landorustherian",
+      "en": "Landorus-Therian",
+      "zh": "土地云（灵兽）",
+      "pinyin": "tu di yun ling shou",
+      "initials": "tdyls",
+      "aliases": [
+        "土地云",
+        "tudiyun",
+        "tdy"
+      ],
+      "usage": 0.1290442,
+      "rank": 14
+    },
+    {
+      "id": "gliscor",
+      "en": "Gliscor",
+      "usage": 0.12162129999999999,
+      "rank": 15
+    },
+    {
+      "id": "tinglu",
+      "en": "Ting-Lu",
+      "usage": 0.120087,
+      "rank": 16
+    },
+    {
+      "id": "hatterene",
+      "en": "Hatterene",
+      "usage": 0.11642989999999999,
+      "rank": 17
+    },
+    {
+      "id": "irontreads",
+      "en": "Iron Treads",
+      "usage": 0.1133754,
+      "rank": 18
+    },
+    {
+      "id": "dragapult",
+      "en": "Dragapult",
+      "zh": "多龙巴鲁托",
+      "pinyin": "duo long ba lu tuo",
+      "initials": "dlblt",
+      "usage": 0.10410349999999999,
+      "rank": 19
+    },
+    {
+      "id": "ironmoth",
+      "en": "Iron Moth",
+      "usage": 0.1036496,
+      "rank": 20
+    },
+    {
+      "id": "cresselia",
+      "en": "Cresselia",
+      "usage": 0.10071379999999999,
+      "rank": 21
+    },
+    {
+      "id": "darkrai",
+      "en": "Darkrai",
+      "usage": 0.09998810000000001,
+      "rank": 22
+    },
+    {
+      "id": "corviknight",
+      "en": "Corviknight",
+      "usage": 0.09758330000000001,
+      "rank": 23
+    },
+    {
+      "id": "ceruledge",
+      "en": "Ceruledge",
+      "usage": 0.0921607,
+      "rank": 24
+    },
+    {
+      "id": "pecharunt",
+      "en": "Pecharunt",
+      "usage": 0.0910149,
+      "rank": 25
+    },
+    {
+      "id": "alomomola",
+      "en": "Alomomola",
+      "usage": 0.0773419,
+      "rank": 26
+    },
+    {
+      "id": "moltres",
+      "en": "Moltres",
+      "usage": 0.077219,
+      "rank": 27
+    },
+    {
+      "id": "walkingwake",
+      "en": "Walking Wake",
+      "usage": 0.0768355,
+      "rank": 28
+    },
+    {
+      "id": "ogerpon",
+      "en": "Ogerpon",
+      "usage": 0.06746089999999999,
+      "rank": 29
+    },
+    {
+      "id": "clefable",
+      "en": "Clefable",
+      "usage": 0.0615645,
+      "rank": 30
+    },
+    {
+      "id": "zapdos",
+      "en": "Zapdos",
+      "usage": 0.0597144,
+      "rank": 31
+    },
+    {
+      "id": "enamorus",
+      "en": "Enamorus",
+      "usage": 0.0577531,
+      "rank": 32
+    },
+    {
+      "id": "deoxysspeed",
+      "en": "Deoxys-Speed",
+      "usage": 0.056584,
+      "rank": 33
+    },
+    {
+      "id": "rillaboom",
+      "en": "Rillaboom",
+      "usage": 0.0523942,
+      "rank": 34
+    },
+    {
+      "id": "garganacl",
+      "en": "Garganacl",
+      "usage": 0.0473975,
+      "rank": 35
+    },
+    {
+      "id": "dondozo",
+      "en": "Dondozo",
+      "usage": 0.0472516,
+      "rank": 36
+    },
+    {
+      "id": "ironcrown",
+      "en": "Iron Crown",
+      "usage": 0.0456633,
+      "rank": 37
+    },
+    {
+      "id": "tornadustherian",
+      "en": "Tornadus-Therian",
+      "usage": 0.0453235,
+      "rank": 38
+    },
+    {
+      "id": "garchomp",
+      "en": "Garchomp",
+      "usage": 0.043787,
+      "rank": 39
+    },
+    {
+      "id": "ninetales",
+      "en": "Ninetales",
+      "usage": 0.0411416,
+      "rank": 40
+    },
+    {
+      "id": "primarina",
+      "en": "Primarina",
+      "usage": 0.040701299999999996,
+      "rank": 41
+    },
+    {
+      "id": "weezinggalar",
+      "en": "Weezing-Galar",
+      "usage": 0.0397678,
+      "rank": 42
+    },
+    {
+      "id": "blissey",
+      "en": "Blissey",
+      "usage": 0.0397176,
+      "rank": 43
+    },
+    {
+      "id": "toxapex",
+      "en": "Toxapex",
+      "usage": 0.0371468,
+      "rank": 44
+    },
+    {
+      "id": "araquanid",
+      "en": "Araquanid",
+      "usage": 0.0361665,
+      "rank": 45
+    },
+    {
+      "id": "skarmory",
+      "en": "Skarmory",
+      "usage": 0.0351391,
+      "rank": 46
+    },
+    {
+      "id": "tyranitar",
+      "en": "Tyranitar",
+      "usage": 0.032923,
+      "rank": 47
+    },
+    {
+      "id": "clodsire",
+      "en": "Clodsire",
+      "usage": 0.032147,
+      "rank": 48
+    },
+    {
+      "id": "heatran",
+      "en": "Heatran",
+      "usage": 0.0310586,
+      "rank": 49
+    },
+    {
+      "id": "ursaluna",
+      "en": "Ursaluna",
+      "usage": 0.030522900000000002,
+      "rank": 50
+    },
+    {
+      "id": "excadrill",
+      "en": "Excadrill",
+      "usage": 0.028406699999999997,
+      "rank": 51
+    },
+    {
+      "id": "hydrapple",
+      "en": "Hydrapple",
+      "usage": 0.02819,
+      "rank": 52
+    },
+    {
+      "id": "blaziken",
+      "en": "Blaziken",
+      "usage": 0.02624,
+      "rank": 53
+    },
+    {
+      "id": "hoopaunbound",
+      "en": "Hoopa-Unbound",
+      "usage": 0.0260215,
+      "rank": 54
+    },
+    {
+      "id": "lokix",
+      "en": "Lokix",
+      "usage": 0.0249069,
+      "rank": 55
+    },
+    {
+      "id": "tinkaton",
+      "en": "Tinkaton",
+      "usage": 0.023725800000000002,
+      "rank": 56
+    },
+    {
+      "id": "ribombee",
+      "en": "Ribombee",
+      "usage": 0.022229299999999997,
+      "rank": 57
+    },
+    {
+      "id": "ogerponcornerstone",
+      "en": "Ogerpon-Cornerstone",
+      "usage": 0.0220547,
+      "rank": 58
+    },
+    {
+      "id": "pelipper",
+      "en": "Pelipper",
+      "usage": 0.0218235,
+      "rank": 59
+    },
+    {
+      "id": "keldeo",
+      "en": "Keldeo",
+      "usage": 0.0216942,
+      "rank": 60
+    },
+    {
+      "id": "slitherwing",
+      "en": "Slither Wing",
+      "usage": 0.021348799999999998,
+      "rank": 61
+    },
+    {
+      "id": "venusaur",
+      "en": "Venusaur",
+      "usage": 0.0209078,
+      "rank": 62
+    },
+    {
+      "id": "hawlucha",
+      "en": "Hawlucha",
+      "usage": 0.0208742,
+      "rank": 63
+    },
+    {
+      "id": "weavile",
+      "en": "Weavile",
+      "usage": 0.0200285,
+      "rank": 64
+    },
+    {
+      "id": "scizor",
+      "en": "Scizor",
+      "usage": 0.0193838,
+      "rank": 65
+    },
+    {
+      "id": "volcanion",
+      "en": "Volcanion",
+      "usage": 0.0190868,
+      "rank": 66
+    },
+    {
+      "id": "sinistcha",
+      "en": "Sinistcha",
+      "usage": 0.0187022,
+      "rank": 67
+    },
+    {
+      "id": "torkoal",
+      "en": "Torkoal",
+      "usage": 0.018541000000000002,
+      "rank": 68
+    },
+    {
+      "id": "ironhands",
+      "en": "Iron Hands",
+      "usage": 0.017943,
+      "rank": 69
+    },
+    {
+      "id": "mandibuzz",
+      "en": "Mandibuzz",
+      "usage": 0.0160968,
+      "rank": 70
+    },
+    {
+      "id": "meowscarada",
+      "en": "Meowscarada",
+      "usage": 0.0155782,
+      "rank": 71
+    },
+    {
+      "id": "latios",
+      "en": "Latios",
+      "usage": 0.015303899999999999,
+      "rank": 72
+    },
+    {
+      "id": "hydreigon",
+      "en": "Hydreigon",
+      "usage": 0.0112718,
+      "rank": 73
+    },
+    {
+      "id": "manaphy",
+      "en": "Manaphy",
+      "usage": 0.0112336,
+      "rank": 74
+    },
+    {
+      "id": "ninetalesalola",
+      "en": "Ninetales-Alola",
+      "usage": 0.010799300000000001,
+      "rank": 75
+    },
+    {
+      "id": "latias",
+      "en": "Latias",
+      "usage": 0.009754500000000001,
+      "rank": 76
+    },
+    {
+      "id": "serperior",
+      "en": "Serperior",
+      "usage": 0.009748,
+      "rank": 77
+    },
+    {
+      "id": "zarude",
+      "en": "Zarude",
+      "usage": 0.009318,
+      "rank": 78
+    },
+    {
+      "id": "okidogi",
+      "en": "Okidogi",
+      "usage": 0.0086148,
+      "rank": 79
+    },
+    {
+      "id": "barraskewda",
+      "en": "Barraskewda",
+      "usage": 0.0080817,
+      "rank": 80
+    },
+    {
+      "id": "rotomwash",
+      "en": "Rotom-Wash",
+      "usage": 0.007828,
+      "rank": 81
+    },
+    {
+      "id": "pawmot",
+      "en": "Pawmot",
+      "usage": 0.0073298,
+      "rank": 82
+    },
+    {
+      "id": "maushold",
+      "en": "Maushold",
+      "usage": 0.0072558,
+      "rank": 83
+    },
+    {
+      "id": "greninja",
+      "en": "Greninja",
+      "usage": 0.007154700000000001,
+      "rank": 84
+    },
+    {
+      "id": "skeledirge",
+      "en": "Skeledirge",
+      "usage": 0.0066264,
+      "rank": 85
+    },
+    {
+      "id": "kommoo",
+      "en": "Kommo-o",
+      "usage": 0.0066073,
+      "rank": 86
+    },
+    {
+      "id": "jolteon",
+      "en": "Jolteon",
+      "usage": 0.006248899999999999,
+      "rank": 87
+    },
+    {
+      "id": "overqwil",
+      "en": "Overqwil",
+      "usage": 0.0062104000000000005,
+      "rank": 88
+    },
+    {
+      "id": "klefki",
+      "en": "Klefki",
+      "usage": 0.006138599999999999,
+      "rank": 89
+    },
+    {
+      "id": "indeedee",
+      "en": "Indeedee",
+      "usage": 0.005879,
+      "rank": 90
+    },
+    {
+      "id": "kingdra",
+      "en": "Kingdra",
+      "usage": 0.0051416,
+      "rank": 91
+    },
+    {
+      "id": "talonflame",
+      "en": "Talonflame",
+      "usage": 0.005016199999999999,
+      "rank": 92
+    },
+    {
+      "id": "umbreon",
+      "en": "Umbreon",
+      "usage": 0.0049977,
+      "rank": 93
+    },
+    {
+      "id": "grimmsnarl",
+      "en": "Grimmsnarl",
+      "usage": 0.0048509,
+      "rank": 94
+    },
+    {
+      "id": "amoonguss",
+      "en": "Amoonguss",
+      "usage": 0.0048353,
+      "rank": 95
+    },
+    {
+      "id": "wochien",
+      "en": "Wo-Chien",
+      "usage": 0.0047176,
+      "rank": 96
+    },
+    {
+      "id": "regieleki",
+      "en": "Regieleki",
+      "usage": 0.0046969,
+      "rank": 97
+    },
+    {
+      "id": "quaquaval",
+      "en": "Quaquaval",
+      "usage": 0.0046962,
+      "rank": 98
+    },
+    {
+      "id": "ironboulder",
+      "en": "Iron Boulder",
+      "usage": 0.004647200000000001,
+      "rank": 99
+    },
+    {
+      "id": "mimikyu",
+      "en": "Mimikyu",
+      "usage": 0.0044998,
+      "rank": 100
+    },
+    {
+      "id": "armarouge",
+      "en": "Armarouge",
+      "usage": 0.0044284,
+      "rank": 101
+    },
+    {
+      "id": "polteageist",
+      "en": "Polteageist",
+      "usage": 0.0043485,
+      "rank": 102
+    },
+    {
+      "id": "fezandipiti",
+      "en": "Fezandipiti",
+      "usage": 0.0042668,
+      "rank": 103
+    },
+    {
+      "id": "goodrahisui",
+      "en": "Goodra-Hisui",
+      "usage": 0.0041221,
+      "rank": 104
+    },
+    {
+      "id": "arcaninehisui",
+      "en": "Arcanine-Hisui",
+      "usage": 0.0040273,
+      "rank": 105
+    },
+    {
+      "id": "mamoswine",
+      "en": "Mamoswine",
+      "usage": 0.0039521,
+      "rank": 106
+    },
+    {
+      "id": "pincurchin",
+      "en": "Pincurchin",
+      "usage": 0.0038638,
+      "rank": 107
+    },
+    {
+      "id": "moltresgalar",
+      "en": "Moltres-Galar",
+      "usage": 0.0037573,
+      "rank": 108
+    },
+    {
+      "id": "frosmoth",
+      "en": "Frosmoth",
+      "usage": 0.0037252,
+      "rank": 109
+    },
+    {
+      "id": "azumarill",
+      "en": "Azumarill",
+      "usage": 0.003596,
+      "rank": 110
+    },
+    {
+      "id": "thundurustherian",
+      "en": "Thundurus-Therian",
+      "usage": 0.0033234999999999996,
+      "rank": 111
+    },
+    {
+      "id": "slowking",
+      "en": "Slowking",
+      "usage": 0.0032678,
+      "rank": 112
+    },
+    {
+      "id": "raichualola",
+      "en": "Raichu-Alola",
+      "usage": 0.0031139,
+      "rank": 113
+    },
+    {
+      "id": "ironjugulis",
+      "en": "Iron Jugulis",
+      "usage": 0.0031030999999999997,
+      "rank": 114
+    },
+    {
+      "id": "diancie",
+      "en": "Diancie",
+      "usage": 0.0027995999999999997,
+      "rank": 115
+    },
+    {
+      "id": "cetitan",
+      "en": "Cetitan",
+      "usage": 0.002712,
+      "rank": 116
+    },
+    {
+      "id": "basculegion",
+      "en": "Basculegion",
+      "usage": 0.0026074,
+      "rank": 117
+    },
+    {
+      "id": "enamorustherian",
+      "en": "Enamorus-Therian",
+      "usage": 0.002398,
+      "rank": 118
+    },
+    {
+      "id": "chesnaught",
+      "en": "Chesnaught",
+      "usage": 0.0023557,
+      "rank": 119
+    },
+    {
+      "id": "lilliganthisui",
+      "en": "Lilligant-Hisui",
+      "usage": 0.0022156,
+      "rank": 120
+    },
+    {
+      "id": "comfey",
+      "en": "Comfey",
+      "usage": 0.0021513,
+      "rank": 121
+    },
+    {
+      "id": "mew",
+      "en": "Mew",
+      "usage": 0.00211,
+      "rank": 122
+    },
+    {
+      "id": "bronzong",
+      "en": "Bronzong",
+      "usage": 0.0019911,
+      "rank": 123
+    },
+    {
+      "id": "porygon2",
+      "en": "Porygon2",
+      "usage": 0.0019842,
+      "rank": 124
+    },
+    {
+      "id": "necrozma",
+      "en": "Necrozma",
+      "usage": 0.0019099,
+      "rank": 125
+    },
+    {
+      "id": "whimsicott",
+      "en": "Whimsicott",
+      "usage": 0.0017258999999999998,
+      "rank": 126
+    },
+    {
+      "id": "cloyster",
+      "en": "Cloyster",
+      "usage": 0.0017062,
+      "rank": 127
+    },
+    {
+      "id": "metagross",
+      "en": "Metagross",
+      "usage": 0.0016598,
+      "rank": 128
+    },
+    {
+      "id": "empoleon",
+      "en": "Empoleon",
+      "usage": 0.0016383,
+      "rank": 129
+    },
+    {
+      "id": "reuniclus",
+      "en": "Reuniclus",
+      "usage": 0.0016171,
+      "rank": 130
+    },
+    {
+      "id": "salamence",
+      "en": "Salamence",
+      "usage": 0.0016117999999999998,
+      "rank": 131
+    },
+    {
+      "id": "tentacruel",
+      "en": "Tentacruel",
+      "usage": 0.0016037999999999998,
+      "rank": 132
+    },
+    {
+      "id": "meloetta",
+      "en": "Meloetta",
+      "usage": 0.001598,
+      "rank": 133
+    },
+    {
+      "id": "gardevoir",
+      "en": "Gardevoir",
+      "usage": 0.0015778,
+      "rank": 134
+    },
+    {
+      "id": "cramorant",
+      "en": "Cramorant",
+      "usage": 0.0015340999999999998,
+      "rank": 135
+    },
+    {
+      "id": "toxicroak",
+      "en": "Toxicroak",
+      "usage": 0.0014982,
+      "rank": 136
+    },
+    {
+      "id": "quagsire",
+      "en": "Quagsire",
+      "usage": 0.0014841,
+      "rank": 137
+    },
+    {
+      "id": "magnezone",
+      "en": "Magnezone",
+      "usage": 0.0014779,
+      "rank": 138
+    },
+    {
+      "id": "ditto",
+      "en": "Ditto",
+      "usage": 0.0013708000000000001,
+      "rank": 139
+    },
+    {
+      "id": "zoroarkhisui",
+      "en": "Zoroark-Hisui",
+      "usage": 0.0013522,
+      "rank": 140
+    },
+    {
+      "id": "swampert",
+      "en": "Swampert",
+      "usage": 0.0013477,
+      "rank": 141
+    },
+    {
+      "id": "gengar",
+      "en": "Gengar",
+      "usage": 0.001345,
+      "rank": 142
+    },
+    {
+      "id": "espeon",
+      "en": "Espeon",
+      "usage": 0.001323,
+      "rank": 143
+    },
+    {
+      "id": "jirachi",
+      "en": "Jirachi",
+      "usage": 0.0012632,
+      "rank": 144
+    },
+    {
+      "id": "breloom",
+      "en": "Breloom",
+      "usage": 0.0012466,
+      "rank": 145
+    },
+    {
+      "id": "zapdosgalar",
+      "en": "Zapdos-Galar",
+      "usage": 0.0012345000000000001,
+      "rank": 146
+    },
+    {
+      "id": "brambleghast",
+      "en": "Brambleghast",
+      "usage": 0.0012318,
+      "rank": 147
+    },
+    {
+      "id": "slowbrogalar",
+      "en": "Slowbro-Galar",
+      "usage": 0.0012245000000000001,
+      "rank": 148
+    },
+    {
+      "id": "farigiraf",
+      "en": "Farigiraf",
+      "usage": 0.0012167999999999999,
+      "rank": 149
+    },
+    {
+      "id": "gallade",
+      "en": "Gallade",
+      "usage": 0.0012106999999999999,
+      "rank": 150
+    },
+    {
+      "id": "toxtricity",
+      "en": "Toxtricity",
+      "usage": 0.001198,
+      "rank": 151
+    },
+    {
+      "id": "crawdaunt",
+      "en": "Crawdaunt",
+      "usage": 0.0011795,
+      "rank": 152
+    },
+    {
+      "id": "golduck",
+      "en": "Golduck",
+      "usage": 0.001167,
+      "rank": 153
+    },
+    {
+      "id": "conkeldurr",
+      "en": "Conkeldurr",
+      "usage": 0.0011141,
+      "rank": 154
+    },
+    {
+      "id": "chansey",
+      "en": "Chansey",
+      "usage": 0.0011059,
+      "rank": 155
+    },
+    {
+      "id": "porygonz",
+      "en": "Porygon-Z",
+      "usage": 0.0010965,
+      "rank": 156
+    },
+    {
+      "id": "articunogalar",
+      "en": "Articuno-Galar",
+      "usage": 0.00099,
+      "rank": 157
+    },
+    {
+      "id": "suicune",
+      "en": "Suicune",
+      "usage": 0.0009678,
+      "rank": 158
+    },
+    {
+      "id": "ironthorns",
+      "en": "Iron Thorns",
+      "usage": 0.0009564,
+      "rank": 159
+    },
+    {
+      "id": "dragalge",
+      "en": "Dragalge",
+      "usage": 0.0009394,
+      "rank": 160
+    },
+    {
+      "id": "sandslashalola",
+      "en": "Sandslash-Alola",
+      "usage": 0.0009333,
+      "rank": 161
+    },
+    {
+      "id": "mukalola",
+      "en": "Muk-Alola",
+      "usage": 0.0009182,
+      "rank": 162
+    },
+    {
+      "id": "sandyshocks",
+      "en": "Sandy Shocks",
+      "usage": 0.0009109000000000001,
+      "rank": 163
+    },
+    {
+      "id": "entei",
+      "en": "Entei",
+      "usage": 0.0008068,
+      "rank": 164
+    },
+    {
+      "id": "gastrodon",
+      "en": "Gastrodon",
+      "usage": 0.0007906,
+      "rank": 165
+    },
+    {
+      "id": "hippowdon",
+      "en": "Hippowdon",
+      "usage": 0.000776,
+      "rank": 166
+    },
+    {
+      "id": "haxorus",
+      "en": "Haxorus",
+      "usage": 0.0007635,
+      "rank": 167
+    },
+    {
+      "id": "charizard",
+      "en": "Charizard",
+      "usage": 0.0007513999999999999,
+      "rank": 168
+    },
+    {
+      "id": "dudunsparce",
+      "en": "Dudunsparce",
+      "usage": 0.0007287000000000001,
+      "rank": 169
+    },
+    {
+      "id": "kleavor",
+      "en": "Kleavor",
+      "usage": 0.0007052,
+      "rank": 170
+    },
+    {
+      "id": "floatzel",
+      "en": "Floatzel",
+      "usage": 0.0006705,
+      "rank": 171
+    },
+    {
+      "id": "arboliva",
+      "en": "Arboliva",
+      "usage": 0.0006594999999999999,
+      "rank": 172
+    },
+    {
+      "id": "deoxysdefense",
+      "en": "Deoxys-Defense",
+      "usage": 0.0006467,
+      "rank": 173
+    },
+    {
+      "id": "basculegionf",
+      "en": "Basculegion-F",
+      "usage": 0.0006405,
+      "rank": 174
+    },
+    {
+      "id": "avalugghisui",
+      "en": "Avalugg-Hisui",
+      "usage": 0.0006225,
+      "rank": 175
+    },
+    {
+      "id": "vaporeon",
+      "en": "Vaporeon",
+      "usage": 0.0006138,
+      "rank": 176
+    },
+    {
+      "id": "ironleaves",
+      "en": "Iron Leaves",
+      "usage": 0.0006024,
+      "rank": 177
+    },
+    {
+      "id": "smeargle",
+      "en": "Smeargle",
+      "usage": 0.0006010999999999999,
+      "rank": 178
+    },
+    {
+      "id": "incineroar",
+      "en": "Incineroar",
+      "usage": 0.0005987,
+      "rank": 179
+    },
+    {
+      "id": "tornadus",
+      "en": "Tornadus",
+      "usage": 0.0005942,
+      "rank": 180
+    },
+    {
+      "id": "scovillain",
+      "en": "Scovillain",
+      "usage": 0.0005935,
+      "rank": 181
+    },
+    {
+      "id": "cyclizar",
+      "en": "Cyclizar",
+      "usage": 0.0005741,
+      "rank": 182
+    },
+    {
+      "id": "gyarados",
+      "en": "Gyarados",
+      "usage": 0.0005735,
+      "rank": 183
+    },
+    {
+      "id": "staraptor",
+      "en": "Staraptor",
+      "usage": 0.0005442,
+      "rank": 184
+    },
+    {
+      "id": "rotomheat",
+      "en": "Rotom-Heat",
+      "usage": 0.0005432,
+      "rank": 185
+    },
+    {
+      "id": "emboar",
+      "en": "Emboar",
+      "usage": 0.0005238,
+      "rank": 186
+    },
+    {
+      "id": "cobalion",
+      "en": "Cobalion",
+      "usage": 0.0005143,
+      "rank": 187
+    },
+    {
+      "id": "poliwrath",
+      "en": "Poliwrath",
+      "usage": 0.0004971,
+      "rank": 188
+    },
+    {
+      "id": "houndstone",
+      "en": "Houndstone",
+      "usage": 0.0004811,
+      "rank": 189
+    },
+    {
+      "id": "toucannon",
+      "en": "Toucannon",
+      "usage": 0.0004734,
+      "rank": 190
+    },
+    {
+      "id": "mabosstiff",
+      "en": "Mabosstiff",
+      "usage": 0.0004687,
+      "rank": 191
+    },
+    {
+      "id": "haunter",
+      "en": "Haunter",
+      "usage": 0.00044990000000000004,
+      "rank": 192
+    },
+    {
+      "id": "drifblim",
+      "en": "Drifblim",
+      "usage": 0.00044970000000000003,
+      "rank": 193
+    },
+    {
+      "id": "drednaw",
+      "en": "Drednaw",
+      "usage": 0.0004488,
+      "rank": 194
+    },
+    {
+      "id": "yanmega",
+      "en": "Yanmega",
+      "usage": 0.00044609999999999995,
+      "rank": 195
+    },
+    {
+      "id": "tauros",
+      "en": "Tauros",
+      "usage": 0.0004379,
+      "rank": 196
+    },
+    {
+      "id": "munkidori",
+      "en": "Munkidori",
+      "usage": 0.0004358,
+      "rank": 197
+    },
+    {
+      "id": "glastrier",
+      "en": "Glastrier",
+      "usage": 0.0004335,
+      "rank": 198
+    },
+    {
+      "id": "typhlosionhisui",
+      "en": "Typhlosion-Hisui",
+      "usage": 0.0004162,
+      "rank": 199
+    },
+    {
+      "id": "electrodehisui",
+      "en": "Electrode-Hisui",
+      "usage": 0.000414,
+      "rank": 200
+    },
+    {
+      "id": "leavanny",
+      "en": "Leavanny",
+      "usage": 0.0004091,
+      "rank": 201
+    },
+    {
+      "id": "mienshao",
+      "en": "Mienshao",
+      "usage": 0.0004072,
+      "rank": 202
+    },
+    {
+      "id": "copperajah",
+      "en": "Copperajah",
+      "usage": 0.00038449999999999997,
+      "rank": 203
+    },
+    {
+      "id": "slowbro",
+      "en": "Slowbro",
+      "usage": 0.0003782,
+      "rank": 204
+    },
+    {
+      "id": "screamtail",
+      "en": "Scream Tail",
+      "usage": 0.00037600000000000003,
+      "rank": 205
+    },
+    {
+      "id": "azelf",
+      "en": "Azelf",
+      "usage": 0.0003693,
+      "rank": 206
+    },
+    {
+      "id": "krookodile",
+      "en": "Krookodile",
+      "usage": 0.00035630000000000004,
+      "rank": 207
+    },
+    {
+      "id": "ludicolo",
+      "en": "Ludicolo",
+      "usage": 0.0003461,
+      "rank": 208
+    },
+    {
+      "id": "regidrago",
+      "en": "Regidrago",
+      "usage": 0.00034229999999999997,
+      "rank": 209
+    },
+    {
+      "id": "delphox",
+      "en": "Delphox",
+      "usage": 0.00034040000000000003,
+      "rank": 210
+    },
+    {
+      "id": "donphan",
+      "en": "Donphan",
+      "usage": 0.00034,
+      "rank": 211
+    },
+    {
+      "id": "braviaryhisui",
+      "en": "Braviary-Hisui",
+      "usage": 0.0003391,
+      "rank": 212
+    },
+    {
+      "id": "thundurus",
+      "en": "Thundurus",
+      "usage": 0.00032879999999999997,
+      "rank": 213
+    },
+    {
+      "id": "forretress",
+      "en": "Forretress",
+      "usage": 0.0003257,
+      "rank": 214
+    },
+    {
+      "id": "minior",
+      "en": "Minior",
+      "usage": 0.00031600000000000004,
+      "rank": 215
+    },
+    {
+      "id": "chandelure",
+      "en": "Chandelure",
+      "usage": 0.0003158,
+      "rank": 216
+    },
+    {
+      "id": "vikavolt",
+      "en": "Vikavolt",
+      "usage": 0.0003138,
+      "rank": 217
+    },
+    {
+      "id": "snorlax",
+      "en": "Snorlax",
+      "usage": 0.0003124,
+      "rank": 218
+    },
+    {
+      "id": "registeel",
+      "en": "Registeel",
+      "usage": 0.0003108,
+      "rank": 219
+    },
+    {
+      "id": "tsareena",
+      "en": "Tsareena",
+      "usage": 0.0003105,
+      "rank": 220
+    },
+    {
+      "id": "revavroom",
+      "en": "Revavroom",
+      "usage": 0.0003081,
+      "rank": 221
+    },
+    {
+      "id": "samurott",
+      "en": "Samurott",
+      "usage": 0.000308,
+      "rank": 222
+    },
+    {
+      "id": "beartic",
+      "en": "Beartic",
+      "usage": 0.0003012,
+      "rank": 223
+    },
+    {
+      "id": "sableye",
+      "en": "Sableye",
+      "usage": 0.0002988,
+      "rank": 224
+    },
+    {
+      "id": "alcremie",
+      "en": "Alcremie",
+      "usage": 0.0002949,
+      "rank": 225
+    },
+    {
+      "id": "politoed",
+      "en": "Politoed",
+      "usage": 0.0002947,
+      "rank": 226
+    },
+    {
+      "id": "articuno",
+      "en": "Articuno",
+      "usage": 0.0002886,
+      "rank": 227
+    },
+    {
+      "id": "raikou",
+      "en": "Raikou",
+      "usage": 0.0002732,
+      "rank": 228
+    },
+    {
+      "id": "veluza",
+      "en": "Veluza",
+      "usage": 0.0002697,
+      "rank": 229
+    },
+    {
+      "id": "sylveon",
+      "en": "Sylveon",
+      "usage": 0.0002695,
+      "rank": 230
+    },
+    {
+      "id": "milotic",
+      "en": "Milotic",
+      "usage": 0.0002638,
+      "rank": 231
+    },
+    {
+      "id": "blastoise",
+      "en": "Blastoise",
+      "usage": 0.0002539,
+      "rank": 232
+    },
+    {
+      "id": "galvantula",
+      "en": "Galvantula",
+      "usage": 0.0002519,
+      "rank": 233
+    },
+    {
+      "id": "bisharp",
+      "en": "Bisharp",
+      "usage": 0.0002511,
+      "rank": 234
+    },
+    {
+      "id": "infernape",
+      "en": "Infernape",
+      "usage": 0.0002457,
+      "rank": 235
+    },
+    {
+      "id": "brutebonnet",
+      "en": "Brute Bonnet",
+      "usage": 0.000245,
+      "rank": 236
+    },
+    {
+      "id": "decidueyehisui",
+      "en": "Decidueye-Hisui",
+      "usage": 0.0002347,
+      "rank": 237
+    },
+    {
+      "id": "komala",
+      "en": "Komala",
+      "usage": 0.000234,
+      "rank": 238
+    },
+    {
+      "id": "persianalola",
+      "en": "Persian-Alola",
+      "usage": 0.00022810000000000001,
+      "rank": 239
+    },
+    {
+      "id": "kilowattrel",
+      "en": "Kilowattrel",
+      "usage": 0.0002251,
+      "rank": 240
+    },
+    {
+      "id": "mesprit",
+      "en": "Mesprit",
+      "usage": 0.00021930000000000002,
+      "rank": 241
+    },
+    {
+      "id": "indeedeef",
+      "en": "Indeedee-F",
+      "usage": 0.0002135,
+      "rank": 242
+    },
+    {
+      "id": "inteleon",
+      "en": "Inteleon",
+      "usage": 0.0002111,
+      "rank": 243
+    },
+    {
+      "id": "vileplume",
+      "en": "Vileplume",
+      "usage": 0.0002047,
+      "rank": 244
+    },
+    {
+      "id": "rotomfrost",
+      "en": "Rotom-Frost",
+      "usage": 0.0001999,
+      "rank": 245
+    },
+    {
+      "id": "taurospaldeablaze",
+      "en": "Tauros-Paldea-Blaze",
+      "usage": 0.00019970000000000003,
+      "rank": 246
+    },
+    {
+      "id": "bellibolt",
+      "en": "Bellibolt",
+      "usage": 0.00019779999999999998,
+      "rank": 247
+    },
+    {
+      "id": "flygon",
+      "en": "Flygon",
+      "usage": 0.0001956,
+      "rank": 248
+    },
+    {
+      "id": "flamigo",
+      "en": "Flamigo",
+      "usage": 0.00019460000000000001,
+      "rank": 249
+    },
+    {
+      "id": "oricoriopompom",
+      "en": "Oricorio-Pom-Pom",
+      "usage": 0.00018079999999999998,
+      "rank": 250
+    },
+    {
+      "id": "rabsca",
+      "en": "Rabsca",
+      "usage": 0.0001763,
+      "rank": 251
+    },
+    {
+      "id": "rampardos",
+      "en": "Rampardos",
+      "usage": 0.0001728,
+      "rank": 252
+    },
+    {
+      "id": "exeggutor",
+      "en": "Exeggutor",
+      "usage": 0.0001714,
+      "rank": 253
+    },
+    {
+      "id": "feraligatr",
+      "en": "Feraligatr",
+      "usage": 0.0001706,
+      "rank": 254
+    },
+    {
+      "id": "venomoth",
+      "en": "Venomoth",
+      "usage": 0.00016439999999999998,
+      "rank": 255
+    },
+    {
+      "id": "uxie",
+      "en": "Uxie",
+      "usage": 0.0001606,
+      "rank": 256
+    },
+    {
+      "id": "trevenant",
+      "en": "Trevenant",
+      "usage": 0.00015450000000000001,
+      "rank": 257
+    },
+    {
+      "id": "regigigas",
+      "en": "Regigigas",
+      "usage": 0.0001544,
+      "rank": 258
+    },
+    {
+      "id": "terrakion",
+      "en": "Terrakion",
+      "usage": 0.00015350000000000002,
+      "rank": 259
+    },
+    {
+      "id": "lycanroc",
+      "en": "Lycanroc",
+      "usage": 0.0001507,
+      "rank": 260
+    },
+    {
+      "id": "arcanine",
+      "en": "Arcanine",
+      "usage": 0.00015010000000000002,
+      "rank": 261
+    },
+    {
+      "id": "orthworm",
+      "en": "Orthworm",
+      "usage": 0.0001495,
+      "rank": 262
+    },
+    {
+      "id": "salazzle",
+      "en": "Salazzle",
+      "usage": 0.0001464,
+      "rank": 263
+    },
+    {
+      "id": "misdreavus",
+      "en": "Misdreavus",
+      "usage": 0.00014319999999999998,
+      "rank": 264
+    },
+    {
+      "id": "electrode",
+      "en": "Electrode",
+      "usage": 0.0001431,
+      "rank": 265
+    },
+    {
+      "id": "torterra",
+      "en": "Torterra",
+      "usage": 0.0001406,
+      "rank": 266
+    },
+    {
+      "id": "shaymin",
+      "en": "Shaymin",
+      "usage": 0.00013759999999999998,
+      "rank": 267
+    },
+    {
+      "id": "magcargo",
+      "en": "Magcargo",
+      "usage": 0.0001351,
+      "rank": 268
+    },
+    {
+      "id": "rotommow",
+      "en": "Rotom-Mow",
+      "usage": 0.0001316,
+      "rank": 269
+    },
+    {
+      "id": "avalugg",
+      "en": "Avalugg",
+      "usage": 0.0001273,
+      "rank": 270
+    },
+    {
+      "id": "masquerain",
+      "en": "Masquerain",
+      "usage": 0.0001252,
+      "rank": 271
+    },
+    {
+      "id": "golem",
+      "en": "Golem",
+      "usage": 0.0001246,
+      "rank": 272
+    },
+    {
+      "id": "golurk",
+      "en": "Golurk",
+      "usage": 0.0001235,
+      "rank": 273
+    },
+    {
+      "id": "spidops",
+      "en": "Spidops",
+      "usage": 0.0001202,
+      "rank": 274
+    },
+    {
+      "id": "shiftry",
+      "en": "Shiftry",
+      "usage": 0.00011169999999999999,
+      "rank": 275
+    },
+    {
+      "id": "pikachu",
+      "en": "Pikachu",
+      "usage": 0.0001111,
+      "rank": 276
+    },
+    {
+      "id": "exeggutoralola",
+      "en": "Exeggutor-Alola",
+      "usage": 0.0001104,
+      "rank": 277
+    },
+    {
+      "id": "froslass",
+      "en": "Froslass",
+      "usage": 0.0001096,
+      "rank": 278
+    },
+    {
+      "id": "swalot",
+      "en": "Swalot",
+      "usage": 0.0001069,
+      "rank": 279
+    },
+    {
+      "id": "cinccino",
+      "en": "Cinccino",
+      "usage": 0.00010680000000000001,
+      "rank": 280
+    },
+    {
+      "id": "abomasnow",
+      "en": "Abomasnow",
+      "usage": 0.00010580000000000001,
+      "rank": 281
+    },
+    {
+      "id": "slaking",
+      "en": "Slaking",
+      "usage": 0.0001042,
+      "rank": 282
+    },
+    {
+      "id": "rotom",
+      "en": "Rotom",
+      "usage": 0.0001038,
+      "rank": 283
+    },
+    {
+      "id": "primeape",
+      "en": "Primeape",
+      "usage": 0.000103,
+      "rank": 284
+    },
+    {
+      "id": "grafaiai",
+      "en": "Grafaiai",
+      "usage": 0.0001027,
+      "rank": 285
+    },
+    {
+      "id": "stonjourner",
+      "en": "Stonjourner",
+      "usage": 0.0001018,
+      "rank": 286
+    },
+    {
+      "id": "hoopa",
+      "en": "Hoopa",
+      "usage": 0.0001017,
+      "rank": 287
+    },
+    {
+      "id": "rhydon",
+      "en": "Rhydon",
+      "usage": 0.0001017,
+      "rank": 288
+    },
+    {
+      "id": "arbok",
+      "en": "Arbok",
+      "usage": 0.00010149999999999999,
+      "rank": 289
+    },
+    {
+      "id": "honchkrow",
+      "en": "Honchkrow",
+      "usage": 0.00010059999999999999,
+      "rank": 290
+    },
+    {
+      "id": "hitmontop",
+      "en": "Hitmontop",
+      "usage": 0.00010030000000000001,
+      "rank": 291
+    }
+  ]
+}

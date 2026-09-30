@@ -12,6 +12,12 @@
       "format": "gen9ou",
       "rating": 1695,
       "directory": "/public/stats/demo/gen9ou-1695"
+    },
+    {
+      "month": "2026-08",
+      "format": "gen9ou",
+      "rating": 1695,
+      "directory": "/public/stats/2026-08/gen9ou-1695"
     }
   ]
 }

@@ -17,7 +17,11 @@ export function convert(raw, names = []) {
       return { name, zh: localized?.zh, share: count / weighted };
     }).sort((a,b) => b.share - a.share);
     if (details[id]) throw Error(`重复 Showdown ID：${id}`);
-    details[id] = { id, moves: rows('Moves'), items: rows('Items'), abilities: rows('Abilities'), spreads: rows('Spreads'), teraTypes: rows('Tera Types'), teammates: rows('Teammates'), counters: Object.entries(stats['Checks and Counters'] || {}).map(([name, values]) => ({ name, score: values[0], ko: values[3], switched: values[4] })) };
+    const counters = Object.entries(stats['Checks and Counters'] || {}).map(([name, values]) => {
+      if (![values.n, values.p, values.d].every(Number.isFinite) || values.n < 0 || values.p < 0 || values.p > 1 || values.d < 0) throw Error(`无效克制统计：${en}/${name}`);
+      return { name, encounters: values.n, probability: values.p, deviation: values.d };
+    }).sort((a,b) => b.probability-a.probability);
+    details[id] = { id, moves: rows('Moves'), items: rows('Items'), abilities: rows('Abilities'), spreads: rows('Spreads'), teraTypes: rows('Tera Types'), teammates: rows('Teammates'), counters };
     return { ...dictionary.get(id), id, en, usage: stats.usage };
   }).sort((a,b) => b.usage-a.usage).map((entry,index) => ({ ...entry, rank:index+1 }));
   return { pokemon, details };
@@ -27,6 +31,7 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const [input,month,format,rating] = process.argv.slice(2);
   if (!input || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month || '') || !/^[a-z0-9]+$/.test(format || '') || !/^\d+$/.test(rating || '')) throw Error('用法：node scripts/import-stats.mjs <chaos.json> <YYYY-MM> <format> <rating>');
   const raw = JSON.parse(await readFile(input,'utf8'));
+  if (raw.info?.metagame !== format || raw.info?.cutoff !== Number(rating)) throw Error('源文件规则或 cutoff 与导入参数不匹配。');
   const names = JSON.parse(await readFile('public/data/names.json','utf8'));
   const result = convert(raw,names);
   const directory = `/public/stats/${month}/${format}-${rating}`;
