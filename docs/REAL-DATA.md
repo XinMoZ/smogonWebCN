@@ -1,5 +1,13 @@
 # 真实数据接入记录
 
+## 全量状态更新
+
+2026-09-30 已完成 2025-09 至 2026-08 的 2,156 个快照，覆盖 100 个规则 ID 和全部实际 cutoff。同步失败数为 0；验证 623,193 条宝可梦记录与 17,248 个 gzip 详情块，索引、分块、字段值完整性通过。十五项回归测试和桌面/手机浏览器检查通过，包含最早月份的 Gen 1/2/3 查询。
+
+中文和拼音覆盖宝可梦及形态、招式、道具、特性，并翻译性格、属性和配置队友。API 未收录的自创内容和部分旧道具回退英文；跨类别上游标识按 API 词典翻译并标注类别，保留原始槽位统计。
+
+归档约 3.42 GiB，保存在本地 Git 忽略目录 public/stats/archive/，可通过同步脚本重建。当前数据流程以 [DATA-PIPELINE.md](DATA-PIPELINE.md) 为准；结果见 public/data/sync-report.json 与 public/data/verification-report.json。下文为首个 OU 快照接入时的历史记录。
+
 接入日期：2026-09-30。Smogon 官方目录当前最新月份是 2026-08。
 
 - 原始来源：https://www.smogon.com/stats/2026-08/chaos/gen9ou-1695.json
