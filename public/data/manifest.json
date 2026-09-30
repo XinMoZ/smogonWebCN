@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "formats": {
+    "gen9ou": "Gen 9 OU",
+    "gen9ubers": "Gen 9 Ubers",
+    "gen9uu": "Gen 9 UU",
+    "gen9nationaldex": "National Dex OU"
+  },
+  "snapshots": [
+    {
+      "month": "demo",
+      "format": "gen9ou",
+      "rating": 1695,
+      "directory": "/public/stats/demo/gen9ou-1695"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "demo": true,
+  "pokemon": [
+    {
+      "id": "gholdengo",
+      "en": "Gholdengo",
+      "zh": "赛富豪",
+      "pinyin": "sai fu hao",
+      "initials": "sfh",
+      "rank": 1,
+      "usage": 0.25
+    },
+    {
+      "id": "dragapult",
+      "en": "Dragapult",
+      "zh": "多龙巴鲁托",
+      "pinyin": "duo long ba lu tuo",
+      "initials": "dlblt",
+      "rank": 2,
+      "usage": 0.215
+    },
+    {
+      "id": "greattusk",
+      "en": "Great Tusk",
+      "zh": "雄伟牙",
+      "pinyin": "xiong wei ya",
+      "initials": "xwy",
+      "rank": 3,
+      "usage": 0.18
+    },
+    {
+      "id": "kingambit",
+      "en": "Kingambit",
+      "zh": "仆刀将军",
+      "pinyin": "pu dao jiang jun",
+      "initials": "pdjj",
+      "rank": 4,
+      "usage": 0.145
+    },
+    {
+      "id": "landorustherian",
+      "en": "Landorus-Therian",
+      "zh": "土地云（灵兽）",
+      "pinyin": "tu di yun ling shou",
+      "initials": "tdyls",
+      "aliases": [
+        "土地云",
+        "tudiyun",
+        "tdy"
+      ],
+      "rank": 5,
+      "usage": 0.10999999999999999
+    }
+  ]
+}

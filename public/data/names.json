@@ -1,0 +1,42 @@
+[
+  {
+    "id": "gholdengo",
+    "en": "Gholdengo",
+    "zh": "赛富豪",
+    "pinyin": "sai fu hao",
+    "initials": "sfh"
+  },
+  {
+    "id": "dragapult",
+    "en": "Dragapult",
+    "zh": "多龙巴鲁托",
+    "pinyin": "duo long ba lu tuo",
+    "initials": "dlblt"
+  },
+  {
+    "id": "greattusk",
+    "en": "Great Tusk",
+    "zh": "雄伟牙",
+    "pinyin": "xiong wei ya",
+    "initials": "xwy"
+  },
+  {
+    "id": "kingambit",
+    "en": "Kingambit",
+    "zh": "仆刀将军",
+    "pinyin": "pu dao jiang jun",
+    "initials": "pdjj"
+  },
+  {
+    "id": "landorustherian",
+    "en": "Landorus-Therian",
+    "zh": "土地云（灵兽）",
+    "pinyin": "tu di yun ling shou",
+    "initials": "tdyls",
+    "aliases": [
+      "土地云",
+      "tudiyun",
+      "tdy"
+    ]
+  }
+]

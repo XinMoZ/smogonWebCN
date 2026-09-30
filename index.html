@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#112922">
+  <title>对战资料站 · 中文 Singles</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header><a class="brand" href="/">对战资料站 <span>CN / SINGLES</span></a><span class="tag">Pokémon Showdown 6v6</span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">了解环境，准备下一场对战</p><h1>你的中文对战资料库。</h1><p>从使用率到常见配置，用熟悉的名字找到答案。</p></section>
+    <aside class="notice">当前为演示数据，数值不代表真实天梯环境。Smogon 统计按月发布，并非实时数据。</aside>
+    <section class="controls" aria-label="数据筛选">
+      <label>月份<select id="month"></select></label>
+      <label>对战规则<select id="format"></select></label>
+      <label>Rating cutoff<select id="rating"></select></label>
+    </section>
+    <label class="search-label" for="search">搜索宝可梦</label><input id="search" type="search" placeholder="中文、English、拼音或首字母，例如：赛富豪 / sfh" autocomplete="off">
+    <div id="status" role="status" aria-live="polite"></div>
+    <div class="workspace"><section aria-label="环境使用率"><div class="section-title"><h2>环境使用率</h2><span id="count"></span></div><div id="list"></div></section><section id="detail" aria-label="宝可梦统计详情"></section></div>
+    <footer>独立社区工具 · 数据来源与更新时间随数据快照展示 · 非官方产品</footer>
+  </main><script type="module" src="/src/app.mjs"></script>
+</body>
+</html>

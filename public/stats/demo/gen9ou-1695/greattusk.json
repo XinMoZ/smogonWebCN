@@ -1,0 +1,38 @@
+{
+  "id": "greattusk",
+  "moves": [],
+  "items": [
+    {
+      "name": "Leftovers",
+      "zh": "吃剩的东西",
+      "share": 0.42
+    },
+    {
+      "name": "Choice Scarf",
+      "zh": "讲究围巾",
+      "share": 0.24
+    }
+  ],
+  "abilities": [],
+  "spreads": [
+    {
+      "name": "Timid:0/0/0/252/4/252",
+      "share": 0.35
+    }
+  ],
+  "teraTypes": [
+    {
+      "name": "Flying",
+      "zh": "飞行",
+      "share": 0.42
+    }
+  ],
+  "teammates": [
+    {
+      "name": "Gholdengo",
+      "zh": "赛富豪",
+      "share": 0.31
+    }
+  ],
+  "counters": []
+}
