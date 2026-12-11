@@ -1,6 +1,7 @@
 import { renderGlossary } from './glossary.mjs';
 import { renderRows, renderCounters, configureNames } from './render.mjs';
 import { search } from './search.mjs';
+import { createTeamBuilder } from './team-builder.mjs';
 import {
   availableFormats,
   availableRatings,
@@ -25,6 +26,7 @@ let selectedGlossary = null;
 let retryAfterUpdate = false;
 let lastRecoveryAttempt = null;
 let initialized = false;
+let teamBuilder = null;
 
 const chunks = new Map();
 
@@ -93,15 +95,17 @@ function syncUrl() {
     const params = new URLSearchParams();
     const kind = $('search-kind').value;
     if (kind && kind !== 'pokemon') params.set('kind', kind);
-    if (kind === 'pokemon') {
+    if (kind === 'pokemon' || kind === 'team') {
       if ($('series').value) params.set('series', $('series').value);
       if ($('month').value) params.set('month', $('month').value);
       if ($('format').value) params.set('format', $('format').value);
       if ($('rating').value) params.set('rating', $('rating').value);
-      if (selectedPokemon) params.set('id', selectedPokemon);
+      if (kind === 'pokemon' && selectedPokemon) params.set('id', selectedPokemon);
     } else if (selectedGlossary?.kind === kind && selectedGlossary?.id) {
       params.set('id', selectedGlossary.id);
     }
+    const team = teamBuilder?.getTeam() || [];
+    if (team.length) params.set('team', team.join(','));
     const qs = params.toString();
     const target = qs ? `${location.pathname}?${qs}` : location.pathname;
     history.replaceState(null, '', target);
@@ -114,10 +118,15 @@ function setKindUi(kind) {
     tab.setAttribute('aria-selected', String(tab.dataset.kind === kind));
   });
   $('search').placeholder = SEARCH_PLACEHOLDERS[kind] || SEARCH_PLACEHOLDERS.pokemon;
-  const isPokemon = kind === 'pokemon';
-  $('snapshot-controls').hidden = !isPokemon;
+  const usesSnapshot = kind === 'pokemon' || kind === 'team';
+  const isTeam = kind === 'team';
+  $('snapshot-controls').hidden = !usesSnapshot;
   const metaStrip = document.querySelector('.meta-strip');
-  if (metaStrip) metaStrip.hidden = !isPokemon;
+  if (metaStrip) metaStrip.hidden = !usesSnapshot;
+  const searchBox = $('search-box');
+  if (searchBox) searchBox.hidden = isTeam;
+  $('workspace').hidden = isTeam;
+  $('team-builder').hidden = !isTeam;
   updateFormatHint();
 }
 
@@ -125,6 +134,11 @@ function updateFormatHint() {
   const hint = $('format-hint');
   if (!hint) return;
   const kind = $('search-kind').value;
+  if (kind === 'team') {
+    hint.hidden = false;
+    hint.textContent = '互动配队基于当前快照的常见队友与克制关系：实线连队内成员，虚线连 Top 5 常见队友（扣除队内已有），点划线连克制威胁。';
+    return;
+  }
   if (kind !== 'pokemon') {
     hint.hidden = false;
     hint.textContent = '词典模式展示全量中文与英文词条，不随上方快照规则切换。';
@@ -320,6 +334,9 @@ async function selectPokemon(id, { scrollToDetail = false } = {}) {
       ? new Date(currentIndex.generatedAt).toLocaleString('zh-CN')
       : currentIndex.generatedAt;
 
+    const inTeam = (teamBuilder?.getTeam() || []).includes(entry.id);
+    const teamBtnLabel = inTeam ? '✓ 已在互动配队（查看图谱）' : '＋ 加入互动配队';
+
     $('detail').innerHTML = `<article class="detail-card">
       <div class="detail-topbar"><button type="button" class="back-btn mobile-back-btn" data-scroll-list>↑ 返回列表</button></div>
       <div class="detail-hero">
@@ -330,6 +347,7 @@ async function selectPokemon(id, { scrollToDetail = false } = {}) {
             <span class="meta-badge meta-badge-accent">${escape(formatLabel(currentIndex.format, manifest.formats[currentIndex.format]))}</span>
             <span class="meta-badge">${escape(currentIndex.month)}</span>
             <span class="meta-badge">${escape(ratingLabel)}</span>
+            <button type="button" class="team-cta-btn${inTeam ? ' is-in' : ''}" data-add-team-id="${escape(entry.id)}">${teamBtnLabel}</button>
           </div>
         </div>
         <div class="metrics">
@@ -390,6 +408,8 @@ async function load() {
 
     if ($('search-kind').value === 'pokemon' && (selectedPokemon || entries.length)) {
       selectPokemon(selectedPokemon || entries[0].id);
+    } else if ($('search-kind').value === 'team') {
+      void teamBuilder?.onSnapshotChange();
     }
   } catch (error) {
     if (version === revision) {
@@ -407,6 +427,11 @@ function switchKind(kind) {
   if ($('search-kind').value === kind) return;
   setKindUi(kind);
   ++detailRevision;
+  if (kind === 'team') {
+    void teamBuilder?.render();
+    syncUrl();
+    return;
+  }
   $('detail').replaceChildren();
   renderList();
   if (kind === 'pokemon') {
@@ -426,6 +451,16 @@ function switchKind(kind) {
 }
 
 $('detail').addEventListener('click', event => {
+  const addTeamBtn = event.target.closest('button[data-add-team-id]');
+  if (addTeamBtn && teamBuilder) {
+    const targetId = addTeamBtn.dataset.addTeamId;
+    if (!teamBuilder.getTeam().includes(targetId)) {
+      teamBuilder.addMember(targetId);
+    }
+    switchKind('team');
+    return;
+  }
+
   const term = event.target.closest('button[data-term-id]');
   if (term) {
     const entry = catalog?.[term.dataset.termKind]?.find(row => row.id === term.dataset.termId);
@@ -478,8 +513,11 @@ document.addEventListener('keydown', event => {
     const tag = document.activeElement?.tagName;
     if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
       event.preventDefault();
-      $('search').focus();
-      $('search').select();
+      const target = $('search-kind').value === 'team'
+        ? document.querySelector('.tb-picker-input')
+        : $('search');
+      target?.focus();
+      target?.select?.();
     }
   } else if (event.key === 'Escape' && document.activeElement === $('search') && $('search').value) {
     $('search').value = '';
@@ -587,8 +625,23 @@ try {
   }
 
   const params = new URLSearchParams(location.search);
-  const initialKind = ['pokemon', 'move', 'item', 'ability'].includes(params.get('kind')) ? params.get('kind') : 'pokemon';
+  const initialKind = ['pokemon', 'team', 'move', 'item', 'ability'].includes(params.get('kind')) ? params.get('kind') : 'pokemon';
   const initialId = params.get('id');
+  const initialTeam = (params.get('team') || '').split(',').map(v => v.trim()).filter(Boolean);
+
+  teamBuilder = createTeamBuilder({
+    container: $('team-builder'),
+    getEntries: () => entries,
+    getCatalog: () => catalog,
+    getCurrentIndex: () => currentIndex,
+    fetchDetail,
+    onTeamChange: () => syncUrl(),
+    onInspectPokemon: id => {
+      selectedPokemon = id;
+      switchKind('pokemon');
+    }
+  });
+  if (initialTeam.length) teamBuilder.setTeam(initialTeam);
 
   const seriesList = availableSeries(manifest.snapshots);
   options('series', seriesList.map(value => [
@@ -630,7 +683,9 @@ try {
   initialized = true;
   await load();
 
-  if (initialKind !== 'pokemon') {
+  if (initialKind === 'team') {
+    await teamBuilder.render();
+  } else if (initialKind !== 'pokemon') {
     const list = catalog?.[initialKind] || [];
     const target = list.find(item => item.id === initialId) || list[0];
     if (target) {
