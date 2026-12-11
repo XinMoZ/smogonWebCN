@@ -4,7 +4,7 @@
 
 Smogon 将 Champions OU/UU 标识为 gen9championsou / gen9championsuu。界面将其归入独立 Champions 系列并默认打开 OU，不修改上游 ID。历史 gen9champoinsou 拼写单独标记，避免混合或重复统计。
 
-manifest.json 只列本地快照；available-snapshots.json 列最近 12 个官方已发布月份的已识别单打组合，作为按需请求白名单。月份展示本地/按需标记，不生成不存在的 cutoff。Champions 当前全部可用月份为 2026-04 至 2026-08，UU 从 2026-07 开始。
+manifest.json 只列本地快照；available-snapshots.json 列最近 12 个官方已发布月份的已识别单打组合，作为按需请求白名单。月份仅显示年月，不展示存储或获取方式，不生成不存在的 cutoff。Champions 当前全部可用月份为 2026-04 至 2026-08，UU 从 2026-07 开始。
 
 GET /api/stats/{month}/{format}-{rating}/index.json 和 details-{0..7}.json 提供同一结构的历史数据。服务只接受已发现的组合，固定请求官方 chaos URL，拒绝重定向，90 秒超时，复用中文与拼音目录及统计转换器。相同请求合并，最多在进程内保存 3 个历史快照，不写入本地归档或原始缓存。重启后缓存消失。浏览器仍按需请求 8 个详情分块。
 

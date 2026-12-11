@@ -20,6 +20,7 @@ try {
     return [...new Set(data.snapshots.filter(row=>/champions|champoins/.test(row.format)).map(row=>row.month))].sort().reverse();
   });
   assert.deepEqual(await page.locator('#month option').evaluateAll(rows=>rows.map(row=>row.value)),expectedMonths);
+  assert.ok(await page.locator('#month option').evaluateAll(options=>options.every(option=>option.textContent===option.value)));
   assert.ok(!(await page.locator('#series').innerText()).includes('9350'));
   assert.equal(await page.locator('main > details').count(),0);
   await page.locator('#update-status').filter({hasText:/后台|自动更新/}).waitFor();
@@ -117,7 +118,7 @@ try {
   });
   await cold.goto('http://127.0.0.1:5173/');
   await cold.locator('#list .pokemon').first().waitFor();
-  assert.ok((await cold.locator('#month option').first().innerText()).includes('按需获取'));
+  assert.ok(await cold.locator('#month option').evaluateAll(options=>options.every(option=>option.textContent===option.value)));
   await cold.locator('#detail .metrics').waitFor();
   await cold.close();
   assert.deepEqual(errors,[]);

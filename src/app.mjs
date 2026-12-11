@@ -63,7 +63,6 @@ async function load() {
   const snapshot = manifest.snapshots.find(item => item.month === $('month').value && item.format === $('format').value && String(item.rating) === $('rating').value);
   if (!snapshot) { $('status').textContent = '该组合暂无数据，请选择其他月份、规则或分段。'; return; }
   try {
-    if(snapshot.remote) $('status').textContent='正在从 Smogon 请求历史数据…';
     const index = await json(`${snapshot.directory}/index.json`);
     if (version !== revision) return;
     retryAfterUpdate=false;currentIndex = { ...snapshot, ...index }; entries = index.pokemon; document.querySelector('.notice').textContent = index.demo ? '当前为演示数据，数值不代表真实天梯环境。' : `Smogon 官方月度统计 · ${snapshot.month} · ${formatLabel(snapshot.format, manifest.formats[snapshot.format])} · ${snapshot.rating}+。数据按月发布；中文来自 PokéAPI，未收录的内容保留英文。`;
@@ -107,7 +106,7 @@ try {
   function updateMonths() {
     const previous=$('month').value;
     const months=availableMonths(manifest.snapshots,$('series').value);
-    options('month',months.map(value=>[value,value+(manifest.snapshots.some(row=>row.month===value&& !row.remote&&availableSeries([row]).includes($('series').value))?' · 本地':' · 按需获取')]));
+    options('month',months.map(value=>[value,value]));
     if(months.includes(previous)) $('month').value=previous;
   }
   updateMonths();
