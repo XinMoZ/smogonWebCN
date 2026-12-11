@@ -362,11 +362,15 @@ export function createDamageCalcTool({
       </div>
 
       <div class="dc-mon-bar">
-        ${renderAvatarHtml(monEntry, 'poke-avatar-sm')}
+        ${renderAvatarHtml(monEntry, 'poke-avatar-xs')}
         <div class="calc-picker dc-mon-picker" data-picker="species">
-          <input type="search" class="calc-picker-input" value="${escape(monEntry.zh ? `${monEntry.zh} (${monEntry.en})` : monEntry.en)}" placeholder="搜索宝可梦（中文 / English / 拼音）" autocomplete="off">
+          <input type="search" class="calc-picker-input" value="${escape(monEntry.zh ? `${monEntry.zh} (${monEntry.en})` : monEntry.en)}" placeholder="搜索宝可梦" autocomplete="off">
           <div class="tb-picker-dropdown" hidden></div>
         </div>
+        <label class="dc-lv-inline" title="等级">
+          <span>Lv</span>
+          <input type="number" class="dc-lv-num" data-prop="level" min="1" max="100" value="${side.level}" aria-label="等级">
+        </label>
       </div>
 
       <div class="dc-props-grid">
@@ -387,23 +391,19 @@ export function createDamageCalcTool({
           <div class="tb-picker-dropdown" hidden></div>
         </div>
         <label class="control-field">
-          <span>太晶</span>
-          <div class="dc-tera-row">
-            <select class="dc-select" data-prop="teraType">
-              ${Object.entries(TYPES_ZH).map(([en, zh]) => `<option value="${en}"${en === side.teraType ? ' selected' : ''}>${zh}</option>`).join('')}
-            </select>
-            <label class="calc-chip dc-tera-toggle"><input type="checkbox" data-prop="isTera"${side.isTera ? ' checked' : ''}><span>开启</span></label>
-          </div>
-        </label>
-        <label class="control-field">
           <span>状态</span>
           <select class="dc-select" data-prop="status">
             ${STATUS_OPTIONS.map(s => `<option value="${s.value}"${s.value === side.status ? ' selected' : ''}>${s.label}</option>`).join('')}
           </select>
         </label>
-        <label class="control-field">
-          <span>等级</span>
-          <input type="number" class="dc-input" data-prop="level" min="1" max="100" value="${side.level}">
+        <label class="control-field dc-prop-span2">
+          <span>太晶</span>
+          <div class="dc-tera-row">
+            <select class="dc-select" data-prop="teraType">
+              ${Object.entries(TYPES_ZH).map(([en, zh]) => `<option value="${en}"${en === side.teraType ? ' selected' : ''}>${zh}</option>`).join('')}
+            </select>
+            <label class="calc-chip dc-tera-toggle"><input type="checkbox" data-prop="isTera"${side.isTera ? ' checked' : ''}><span>太晶化</span></label>
+          </div>
         </label>
       </div>
 
