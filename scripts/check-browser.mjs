@@ -14,18 +14,28 @@ try {
   await page.locator('#list .pokemon').first().waitFor();
   assert.equal(await page.locator('#series').inputValue(),'champions');
   assert.equal(await page.locator('#format').inputValue(),'gen9championsou');
-  assert.deepEqual(await page.locator('#month option').evaluateAll(rows=>rows.map(row=>row.value)),['2026-08','2026-07','2026-06','2026-05','2026-04']);
+  const latest=await page.locator('#month').inputValue();
+  const expectedMonths=await page.evaluate(async()=>{
+    const data=await fetch('/public/data/available-snapshots.json').then(r=>r.json());
+    return [...new Set(data.snapshots.filter(row=>/champions|champoins/.test(row.format)).map(row=>row.month))].sort().reverse();
+  });
+  assert.deepEqual(await page.locator('#month option').evaluateAll(rows=>rows.map(row=>row.value)),expectedMonths);
+  assert.ok(!(await page.locator('#series').innerText()).includes('9350'));
+  await page.locator('summary').filter({hasText:'350 Cup'}).click();
+  assert.ok((await page.locator('main > details').innerText()).includes('种族值'));
+  assert.ok((await page.locator('main > details').innerText()).includes('没有完整六人配队'));
+  await page.locator('#update-status').filter({hasText:/后台|自动更新/}).waitFor();
   await page.locator('#detail h2').waitFor();
   await page.locator('#format').selectOption('gen9championsuu');
   await page.locator('#detail h2').waitFor();
-  const independent=await page.evaluate(async()=>{
+  const independent=await page.evaluate(async(latest)=>{
     const [catalog,manifest]=await Promise.all(['/public/data/catalog.json','/public/data/manifest.json'].map(url=>fetch(url).then(r=>r.json())));
-    const current=manifest.snapshots.find(row=>row.month==='2026-08'&&row.format==='gen9championsuu'&&row.rating===1630);
-    const other=manifest.snapshots.find(row=>row.month==='2026-08'&&row.format==='gen9ou'&&row.rating===1825);
+    const current=manifest.snapshots.find(row=>row.month===latest&&row.format==='gen9championsuu'&&row.rating===1630);
+    const other=manifest.snapshots.find(row=>row.month===latest&&row.format==='gen9ou'&&row.rating===1825);
     const [a,b]=await Promise.all([current,other].map(row=>fetch(row.directory+'/index.json').then(r=>r.json())));
     const ids=new Set(a.pokemon.map(row=>row.id));
     return b.pokemon.find(row=>!ids.has(row.id)&&catalog.pokemon.some(name=>name.id===row.id));
-  });
+  },latest);
   assert.ok(independent,'Fixture needs a Pokemon absent from Champions UU');
   await page.locator('#search').fill(independent.en);
   await page.locator('#list [data-id="'+independent.id+'"]').click();
@@ -67,7 +77,7 @@ try {
   await page.locator('#search-kind').selectOption('pokemon');
   await page.locator('#search').fill('');
   await page.locator('#series').selectOption('gen3');
-  await page.locator('#month').selectOption('2026-08');
+  await page.locator('#month').selectOption(latest);
   await page.locator('#format').selectOption('gen3ou');
   await page.locator('#search').fill('banjilasi');
   await page.locator('#list [data-id="tyranitar"]').click();

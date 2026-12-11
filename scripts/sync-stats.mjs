@@ -14,10 +14,10 @@ export async function discover() {
   const root = await cachedFetch('https://www.smogon.com/stats/', {refresh:true});
   const months = [...new Set([...root.matchAll(/href="(\d{4}-\d{2})\/"/g)].map(match=>match[1]))].sort().reverse().slice(0,12);
   if (months.length !== 12) throw Error('未能发现完整的 12 个已发布月份。');
-  const definitions = parseFormats(await cachedFetch('https://raw.githubusercontent.com/smogon/pokemon-showdown/master/config/formats.ts'));
+  const definitions = parseFormats(await cachedFetch('https://raw.githubusercontent.com/smogon/pokemon-showdown/master/config/formats.ts',{refresh:true}));
   const snapshots = [], excluded = [];
   for (const month of months) {
-    const listing = await cachedFetch(`https://www.smogon.com/stats/${month}/chaos/`);
+    const listing = await cachedFetch(`https://www.smogon.com/stats/${month}/chaos/`,{refresh:months.indexOf(month)<2});
     for (const match of listing.matchAll(/href="([a-z0-9]+)-(\d+)\.json"/g)) {
       const [_,format,rating] = match;
       if (!isSixSingles(format,definitions)) { excluded.push({month,format,rating:Number(rating)}); continue; }
@@ -38,8 +38,8 @@ async function sync() {
   manifest.schemaVersion=2;
   manifest.retention=found.retention;
   const allowed=new Set(found.snapshots.map(row=>`${row.month}/${row.format}/${row.rating}`));
-  manifest.snapshots=manifest.snapshots.filter(row=>row.month==='demo'||allowed.has(`${row.month}/${row.format}/${row.rating}`));
-  manifest.formats=Object.fromEntries(found.snapshots.map(row=>[row.format,row.label]));
+  // Preserve the previous usable catalog if any downloads fail.
+  manifest.formats={...manifest.formats,...Object.fromEntries(found.snapshots.map(row=>[row.format,row.label]))};
   let cursor=0;
   // Prefer current OU, then current other formats, then history.
   const jobs=found.snapshots.sort((a,b)=>b.month.localeCompare(a.month) || (a.format==='gen9ou'?-1:b.format==='gen9ou'?1:a.format.localeCompare(b.format)) || a.rating-b.rating);
@@ -70,6 +70,7 @@ async function sync() {
     }
   }
   await Promise.all(Array.from({length:4},worker));
+  if(!report.failures.length) manifest.snapshots=manifest.snapshots.filter(row=>row.month==='demo'||allowed.has(`${row.month}/${row.format}/${row.rating}`));
   manifest.snapshots.sort((a,b)=>b.month.localeCompare(a.month)||a.format.localeCompare(b.format)||a.rating-b.rating);
   await save('public/data/manifest.json',manifest);
   if(!report.failures.length) {

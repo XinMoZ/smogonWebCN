@@ -1,6 +1,6 @@
 import { renderRows, renderCounters, configureNames } from './render.mjs';
 import { search } from './search.mjs';
-import { availableFormats, availableRatings, availableSeries, availableMonths, formatLabel, detailBucket } from './snapshots.mjs';
+import { availableFormats, availableRatings, availableSeries, availableMonths, formatLabel, formatExplanation, detailBucket } from './snapshots.mjs';
 const $ = id => document.getElementById(id);
 let manifest, catalog, entries = [], currentIndex, revision = 0, detailRevision = 0, selectedPokemon = null;
 const chunks = new Map();
@@ -33,6 +33,7 @@ function updateFilters() {
   const format = $('format').value || 'gen9ou', rating = Number($('rating').value || 1695);
   options('format', availableFormats(manifest.snapshots, $('month').value, $('series').value).map(value => [value, formatLabel(value, manifest.formats[value] || value)]));
   if ([...$('format').options].some(option => option.value === format)) $('format').value = format;
+  $('format-help').textContent=formatExplanation($('format').value);
   const ratings = availableRatings(manifest.snapshots, $('month').value, $('format').value);
   options('rating', ratings.map(value => [value, value === 0 ? '全部分段' : `${value}+`]));
   $('rating').value = ratings.includes(rating) ? rating : ratings.includes(1630) ? 1630 : ratings.at(-1);
@@ -52,7 +53,7 @@ async function selectPokemon(id) {
     const detail = await fetchDetail(id, currentIndex);
     if (version !== detailRevision) return;
     const entry = entries.find(entry => entry.id === id);
-    const groups = [['moves','常见招式'],['items','常见道具'],['abilities','常见特性'],['spreads',/^gen[12]/.test(currentIndex.format)?'努力值（Showdown 表示）':'性格与 EV'],['teraTypes','太晶属性'],['teammates','常见队友']];
+    const groups = [['moves','常见招式'],['items','常见道具'],['abilities','常见特性'],['spreads',/^gen[12]/.test(currentIndex.format)?'努力值（Showdown 表示）':'性格与 EV'],['teraTypes','太晶属性'],['teammates','常见队友（配队参考）']];
     $('detail').innerHTML = `<article class="detail-card"><h2>${escape(entry.zh || entry.en)}</h2><div class="detail-sub">${escape(entry.en)} · ${escape(currentIndex.month)} · ${escape(formatLabel(currentIndex.format, manifest.formats[currentIndex.format]))} · ${currentIndex.rating}+</div><div class="metrics"><div><strong>${percent(entry.usage)}</strong><span>加权使用率</span></div><div><strong>#${entry.rank}</strong><span>环境排名</span></div></div>${groups.map(([key,title]) => `<section class="stat-group"><h3>${title}</h3>${detail[key]?.length ? renderRows(detail[key], {legacySpreads:key==='spreads'&&/^gen[12]/.test(currentIndex.format),kind:{moves:'move',items:'item',abilities:'ability',teraTypes:'type',teammates:'pokemon'}[key]}) : '<p class="detail-note">此快照未提供该项统计。</p>'}</section>`).join('')}<section class="stat-group"><h3>Checks & Counters</h3>${detail.counters?.length ? renderCounters(detail.counters) : '<p class="detail-note">此快照未提供该项统计。</p>'}<p class="detail-note">克制统计来自历史遭遇，不等同于单挑胜率；chaos 未提供 KO 与换出比例的拆分。EV 顺序：HP / Atk / Def / SpA / SpD / Spe。</p></section><p class="detail-note">${currentIndex.demo ? '演示快照 · 非真实环境数据' : `来源：Smogon · 导入时间 ${escape(currentIndex.generatedAt)}`}</p></article>`;
   } catch (error) { if (version === detailRevision) $('detail').textContent = error.message; }
 }
@@ -105,3 +106,14 @@ try {
   $('rating').addEventListener('change', load);
   await load();
 } catch (error) { $('status').textContent = error.message; }
+
+async function showUpdateStatus() {
+  try {
+    const state=await json('/api/update-status');
+    const date=value=>new Date(value).toLocaleString('zh-CN');
+    $('update-status').textContent=state.running?'正在后台检查并同步新记录，现有数据可继续浏览。':state.error?`上次自动更新失败：${state.error}。现有数据保留，将在下次检查重试。`:state.lastSuccessAt?`最近自动更新完成：${date(state.lastSuccessAt)}。刷新页面可加载最新目录。`:'启动时自动检查新记录；持续运行时每 24 小时再检查一次。';
+    if(state.nextCheckAt) $('update-status').textContent+=` 下次检查：${date(state.nextCheckAt)}。`;
+  } catch { $('update-status').textContent='自动更新状态暂不可用，请确认已启动最新版本的本地服务。'; }
+}
+void showUpdateStatus();
+setInterval(showUpdateStatus,15000);

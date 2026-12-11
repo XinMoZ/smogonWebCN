@@ -2,7 +2,7 @@
 
 面向 Pokémon Showdown 6v6 单打玩家的中文优先资料工具。默认查询 Champions 6v6 单打。本地保留 Champions 最近 4 个有数据月份，其他规则最近 1 个已发布月份；最近 12 个月内的其他历史快照可通过本地 API 按需从 Smogon 获取。中文名称来自 PokéAPI。
 
-当前本地保留 208 个快照：Champions 为 2026-05 至 2026-08，其他规则为 2026-08。历史月份在选择器中标记「按需获取」，请求结果仅在服务进程内保留最多 3 个快照。
+本地目录随自动更新滚动保留：Champions 最近 4 个有数据月份，其他规则最近 1 个已发布月份。历史月份在选择器中标记「按需获取」，请求结果仅在服务进程内保留最多 3 个快照。
 
 ## 本地运行
 
@@ -27,7 +27,7 @@ node --test
 - 招式、道具、特性、性格与 EV、太晶、队友、Checks & Counters；保留全量配置，可展开查看。
 - PokéAPI GraphQL 批量中文映射、pinyin-pro 索引、Smogon 批量同步、压缩分块、断点重跑及数据验证。
 
-API 未收录的 CAP 等特殊内容回退英文；完整缺失清单见 public/data/localization-report.json 和验证报告。尚无定时自动更新、模糊搜索或 PWA 离线缓存。
+API 未收录的 CAP 等特殊内容回退英文；完整缺失清单见 public/data/localization-report.json 和验证报告。启动服务会后台检查新记录，持续运行每 24 小时检查一次；页面显示更新状态和下次检查时间。尚无模糊搜索或 PWA 离线缓存。
 
 ## 批量同步与恢复数据
 
@@ -42,7 +42,7 @@ node scripts/sync-stats.mjs
 node scripts/verify-data.mjs
 ```
 
-同步读取官方网站，缓存原始响应，可重复执行。检查实际完成数量和错误请查看 public/data/sync-report.json；详细设计见 [docs/DATA-PIPELINE.md](docs/DATA-PIPELINE.md)。服务包含 gzip 响应支持，修改服务代码后需要重启。
+同步读取官方网站，缓存原始响应，可重复执行。检查实际完成数量和错误请查看 public/data/sync-report.json；详细设计见 [docs/DATA-PIPELINE.md](docs/DATA-PIPELINE.md)。服务包含 gzip 响应支持，修改服务代码后需要重启。启动自动更新及配队数据能力说明见 [docs/AUTO-UPDATE.md](docs/AUTO-UPDATE.md)。
 
 ## 本地导入真实统计（实验性）
 

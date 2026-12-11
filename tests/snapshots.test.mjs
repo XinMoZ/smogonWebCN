@@ -5,7 +5,12 @@ import { formatSeries, availableSeries, availableMonths, availableFormats, retai
 test('Champions has a separate series including historical upstream spelling',()=>{
   for(const id of ['gen9championsou','gen9championsuu','gen9champoinsou','championsou']) assert.equal(formatSeries(id),'champions');
   assert.equal(formatSeries('gen9ou'),'gen9');
+  assert.equal(formatLabel('gen9championsou','[Gen 9 Champions] OU'),'Champions OU');
   assert.equal(formatLabel('gen9championsou','[Gen 9] Champions OU'),'Champions OU');
+});
+test('numeric format names do not become fake generations',()=>{
+  assert.equal(formatSeries('gen9350cup'),'gen9');
+  assert.deepEqual(availableSeries([{month:'2026-04',format:'gen9350cup'},{month:'2026-04',format:'gen9ou'}]),['gen9']);
 });
 test('retain four Champions months and one other month without mixing series',()=>{
   const months=Array.from({length:14},(_,i)=>new Date(Date.UTC(2025,i,1)).toISOString().slice(0,7));
