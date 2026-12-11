@@ -25,9 +25,10 @@ node --test
 - 使用率列表、按宝可梦加载详情、移动端布局。
 - 根据 manifest 的可用数据选择月份、规则和 rating cutoff；无数据组合明确提示。
 - 招式、道具、特性、性格与 EV、太晶、队友、Checks & Counters；保留全量配置，可展开查看。
+- 招式、道具和特性词条展示效果，中文优先并注明版本，支持英文详解；招式展示属性、分类、威力、命中、PP 和优先度。统计中的词条名称可点击查看效果。拼音和首字母只用于检索。
 - PokéAPI GraphQL 批量中文映射、pinyin-pro 索引、Smogon 批量同步、压缩分块、断点重跑及数据验证。
 
-API 未收录的 CAP 等特殊内容回退英文；完整缺失清单见 public/data/localization-report.json 和验证报告。启动服务会后台检查新记录，持续运行每 24 小时检查一次；页面显示更新状态和下次检查时间。尚无模糊搜索或 PWA 离线缓存。
+API 未收录的 CAP 等特殊内容回退英文；完整缺失清单见 public/data/localization-report.json 和验证报告。启动服务会后台检查新记录并刷新效果词典，持续运行每 24 小时检查一次；页面显示更新状态和下次检查时间。尚无模糊搜索或 PWA 离线缓存。
 
 ## 批量同步与恢复数据
 
@@ -38,6 +39,7 @@ API 未收录的 CAP 等特殊内容回退英文；完整缺失清单见 public/
 ```powershell
 pnpm install --frozen-lockfile
 node scripts/sync-names.mjs
+node scripts/sync-effects.mjs
 node scripts/sync-stats.mjs
 node scripts/verify-data.mjs
 ```

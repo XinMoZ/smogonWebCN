@@ -9,7 +9,7 @@ export function runScript(script) {
     child.once('exit',code=>code===0?resolve():reject(Error(`${script} exited ${code}`)));
   });
 }
-export function createUpdater({run=()=>runScript('scripts/sync-stats.mjs'),now=()=>new Date(),persist=async()=>{},every=setInterval,cancel=clearInterval}={}) {
+export function createUpdater({run=async()=>{await runScript('scripts/sync-stats.mjs');await runScript('scripts/sync-effects.mjs');},now=()=>new Date(),persist=async()=>{},every=setInterval,cancel=clearInterval}={}) {
   const status={running:false,lastStartedAt:null,lastFinishedAt:null,lastSuccessAt:null,error:null,nextCheckAt:null};
   let active,timer;
   async function check() {

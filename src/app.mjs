@@ -1,8 +1,9 @@
+import { renderGlossary } from './glossary.mjs';
 import { renderRows, renderCounters, configureNames } from './render.mjs';
 import { search } from './search.mjs';
 import { availableFormats, availableRatings, availableSeries, availableMonths, formatLabel, formatExplanation, detailBucket } from './snapshots.mjs';
 const $ = id => document.getElementById(id);
-let manifest, catalog, entries = [], currentIndex, revision = 0, detailRevision = 0, selectedPokemon = null;
+let manifest, catalog, effects = {}, entries = [], currentIndex, revision = 0, detailRevision = 0, selectedPokemon = null;
 const chunks = new Map();
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const percent = value => `${(value * 100).toFixed(2)}%`;
@@ -71,6 +72,15 @@ async function load() {
     if ($('search-kind').value === 'pokemon' && (selectedPokemon||entries.length)) selectPokemon(selectedPokemon||entries[0].id);
   } catch (error) { if (version === revision) { entries=previousEntries;currentIndex=previousIndex;renderList();$('status').textContent = error.message; } }
 }
+$('detail').addEventListener('click',event=>{
+  const term=event.target.closest('button[data-term-id]');
+  if(term) {
+    const entry=catalog[term.dataset.termKind]?.find(row=>row.id===term.dataset.termId);
+    if(!entry) return;
+    ++detailRevision;
+    $('detail').innerHTML='<button class="term-link" data-return-pokemon>← 返回宝可梦统计</button>'+renderGlossary(entry,effects[entry.kind]?.[entry.id]);
+  } else if(event.target.closest('[data-return-pokemon]')&&selectedPokemon) selectPokemon(selectedPokemon);
+});
 $('search').addEventListener('input', renderList);
 $('search-kind').addEventListener('change', () => { ++detailRevision; $('detail').replaceChildren(); renderList(); if ($('search-kind').value === 'pokemon' && (selectedPokemon||entries.length)) selectPokemon(selectedPokemon||entries[0].id); });
 $('list').addEventListener('click', event => {
@@ -80,11 +90,11 @@ $('list').addEventListener('click', event => {
   else {
     ++detailRevision;
     const entry = catalog[button.dataset.kind].find(entry => entry.id === button.dataset.id);
-    $('detail').innerHTML = `<article class="detail-card"><h2>${escape(entry.zh || entry.en)}</h2><p>${escape(entry.en)}</p><p class="detail-note">拼音：${escape(entry.pinyin || '暂无中文名')}<br>首字母：${escape(entry.initials || '—')}</p><p class="detail-note">名称词典条目。环境统计请切换到宝可梦查询。</p></article>`;
+    $('detail').innerHTML = renderGlossary(entry, effects[button.dataset.kind]?.[entry.id]);
   }
 });
 try {
-  [manifest,catalog] = await Promise.all([json('/public/data/manifest.json'),json('/public/data/catalog.json')]);
+  [manifest,catalog,effects] = await Promise.all([json('/public/data/manifest.json'),json('/public/data/catalog.json'),json('/public/data/effects.json').catch(()=>({}))]);
   configureNames(catalog);
   const available=await json('/public/data/available-snapshots.json');
   const localKeys=new Set(manifest.snapshots.map(row=>`${row.month}/${row.format}/${row.rating}`));
