@@ -254,6 +254,22 @@ function updateFilters(preferredFormat, preferredRating) {
   updateFormatHint();
 }
 
+function scrollDetailToTop({ scrollMobile = false } = {}) {
+  const detail = $('detail');
+  if (detail) detail.scrollTop = 0;
+  if (scrollMobile && window.matchMedia('(max-width: 820px)').matches) {
+    detail?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (!window.matchMedia('(max-width: 820px)').matches) {
+    const workspace = $('workspace');
+    if (workspace) {
+      const rect = workspace.getBoundingClientRect();
+      if (rect.top < 64 || rect.top > window.innerHeight * 0.5) {
+        window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 74), behavior: 'smooth' });
+      }
+    }
+  }
+}
+
 function renderGlossaryView(entry, { showReturn = false } = {}) {
   const returnName = selectedPokemon
     ? (entries.find(row => row.id === selectedPokemon)?.zh
@@ -265,6 +281,7 @@ function renderGlossaryView(entry, { showReturn = false } = {}) {
     : '<div class="detail-topbar"><button type="button" class="back-btn mobile-back-btn" data-scroll-list>↑ 返回列表</button></div>';
 
   $('detail').innerHTML = topbar + renderGlossary(entry, effects[entry.kind]?.[entry.id]);
+  scrollDetailToTop();
 }
 
 async function selectPokemon(id, { scrollToDetail = false } = {}) {
@@ -272,6 +289,8 @@ async function selectPokemon(id, { scrollToDetail = false } = {}) {
   const version = ++detailRevision;
   syncListSelection();
   syncUrl();
+  if (scrollToDetail) scrollDetailToTop({ scrollMobile: true });
+  else if ($('detail')) $('detail').scrollTop = 0;
 
   const stats = entries.find(entry => entry.id === id);
   const name = stats || catalog?.pokemon?.find(entry => entry.id === id);
@@ -370,9 +389,10 @@ async function selectPokemon(id, { scrollToDetail = false } = {}) {
       <p class="detail-note detail-footer-note">${currentIndex.demo ? '演示快照 · 非真实环境数据' : `来源：Smogon 官方月度统计 · 导入时间 ${escape(generatedText)}`}</p>
     </article>`;
     hydrateAvatars($('detail'));
+    $('detail').scrollTop = 0;
 
-    if (scrollToDetail && window.matchMedia('(max-width: 820px)').matches) {
-      $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (scrollToDetail) {
+      scrollDetailToTop({ scrollMobile: true });
     }
   } catch (error) {
     if (version === detailRevision) {
@@ -462,6 +482,22 @@ function switchKind(kind) {
 }
 
 $('detail').addEventListener('click', event => {
+  const navLink = event.target.closest('.section-nav a[href^="#"]');
+  if (navLink) {
+    const target = $(navLink.getAttribute('href').slice(1));
+    if (target) {
+      event.preventDefault();
+      const detail = $('detail');
+      if (!window.matchMedia('(max-width: 820px)').matches && detail) {
+        const offset = target.getBoundingClientRect().top - detail.getBoundingClientRect().top + detail.scrollTop - 12;
+        detail.scrollTo({ top: Math.max(0, offset), behavior: 'smooth' });
+      } else {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    return;
+  }
+
   const addTeamBtn = event.target.closest('button[data-add-team-id]');
   if (addTeamBtn && teamBuilder) {
     const targetId = addTeamBtn.dataset.addTeamId;

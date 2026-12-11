@@ -124,13 +124,12 @@ test('selected team aligns in one vertical column and backfills teammates cleanl
   assert.equal(gliscorNodes[0].role, 'teammate');
   assert.ok(!graph.edges.some(e => e.kind === 'counter' && e.target === 'gliscor'));
 
-  // Port-fanned & outer-arc edge routing
+  // Intra-team solid lines are omitted because team members already align in a vertical column
+  assert.equal(graph.edges.filter(e => e.kind === 'team').length, 0);
+
+  // Port-fanned side edge routing
   const paths = computeEdgePaths(graph);
-  const adjTeamPath = paths.get('team:corviknight-gholdengo');
-  const skipTeamPath = paths.get('team:corviknight-greattusk');
   const matePath = paths.get('mate:corviknight->dragapult');
-  assert.ok(adjTeamPath.includes(' L '), 'adjacent vertical team edge is a straight segment');
-  assert.ok(skipTeamPath.includes(' Q '), 'non-adjacent vertical team edge bows cleanly around intermediate node');
   assert.ok(matePath.includes(' C '), 'side edge uses smooth port-fanned cubic curve');
 });
 

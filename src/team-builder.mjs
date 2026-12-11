@@ -1,4 +1,5 @@
 import { search } from './search.mjs';
+import { formatShowdownTeam, parseShowdownTeam } from './showdown-paste.mjs';
 import {
   MAX_TEAM_SIZE,
   avatarMonogram,
@@ -52,6 +53,7 @@ function createAvatarMedia(entry) {
     const img = document.createElement('img');
     img.className = 'tb-avatar-img';
     img.alt = entry.zh || entry.en || entry.id;
+    img.draggable = false;
     img.loading = 'lazy';
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
@@ -174,16 +176,111 @@ export function createTeamBuilder({
     inspectorEl.innerHTML = describeNode(node, lookup);
   }
 
+  function openShowdownModal(lookup) {
+    const existing = document.getElementById('tb-showdown-modal');
+    if (existing) existing.remove();
+
+    const idx = getCurrentIndex();
+    const isLegacy = Boolean(idx?.format && /^gen[12]/.test(idx.format));
+    const initialText = formatShowdownTeam(teamIds, detailsById, lookup, { legacy: isLegacy });
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'tb-showdown-modal';
+    backdrop.className = 'tb-modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="tb-modal" role="dialog" aria-modal="true" aria-labelledby="tb-modal-title">
+        <div class="tb-modal-head">
+          <h3 id="tb-modal-title">Pokémon Showdown 队伍文本</h3>
+          <button type="button" class="tb-modal-close" aria-label="关闭">×</button>
+        </div>
+        <textarea class="tb-modal-textarea" spellcheck="false" placeholder="在此粘贴 Pokémon Showdown 格式队伍文本，或直接复制下方生成的配置…"></textarea>
+        <p class="tb-modal-feedback" role="status" aria-live="polite"></p>
+        <div class="tb-modal-actions">
+          <button type="button" class="tb-btn tb-btn-primary" data-modal-import>从文本导入队伍</button>
+          <button type="button" class="tb-btn" data-modal-copy>一键复制</button>
+          <button type="button" class="tb-btn" data-modal-clear>清空文本</button>
+          <button type="button" class="tb-btn" data-modal-close>关闭</button>
+        </div>
+      </div>
+    `;
+
+    const textarea = backdrop.querySelector('.tb-modal-textarea');
+    const feedback = backdrop.querySelector('.tb-modal-feedback');
+    textarea.value = initialText;
+
+    const close = () => {
+      document.removeEventListener('keydown', onKeyDown);
+      backdrop.remove();
+    };
+    const onKeyDown = event => {
+      if (event.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', onKeyDown);
+
+    backdrop.addEventListener('click', event => {
+      if (event.target === backdrop) close();
+    });
+    backdrop.querySelector('.tb-modal-close').addEventListener('click', close);
+    backdrop.querySelector('[data-modal-close]').addEventListener('click', close);
+
+    backdrop.querySelector('[data-modal-clear]').addEventListener('click', () => {
+      textarea.value = '';
+      feedback.textContent = '';
+      textarea.focus();
+    });
+
+    backdrop.querySelector('[data-modal-copy]').addEventListener('click', async () => {
+      const value = textarea.value.trim();
+      if (!value) {
+        feedback.textContent = '文本框为空，暂无可复制内容。';
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(value);
+        feedback.textContent = '已复制到剪贴板 ✓';
+      } catch {
+        textarea.select();
+        feedback.textContent = '已选中文本，请按 Ctrl+C 复制。';
+      }
+    });
+
+    backdrop.querySelector('[data-modal-import]').addEventListener('click', () => {
+      const { teamIds: parsed, unmatched } = parseShowdownTeam(
+        textarea.value,
+        getCatalog()?.pokemon || [],
+        MAX_TEAM_SIZE
+      );
+      if (!parsed.length) {
+        feedback.textContent = unmatched.length
+          ? `未识别到有效宝可梦：${unmatched.slice(0, 3).join('、')}`
+          : '请先粘贴有效的 Pokémon Showdown 队伍文本。';
+        return;
+      }
+      teamIds = parsed;
+      customPositions.clear();
+      hoveredId = null;
+      onTeamChange?.(teamIds);
+      void render();
+      if (unmatched.length) {
+        feedback.textContent = `已导入 ${parsed.length} 只宝可梦（未识别：${unmatched.slice(0, 3).join('、')}）`;
+      } else {
+        close();
+      }
+    });
+
+    document.body.appendChild(backdrop);
+    textarea.focus();
+    if (initialText) textarea.select();
+  }
+
   function buildEdgeElements(svg, graph) {
     svg.replaceChildren();
     const edgePaths = new Map();
     const computed = computeEdgePaths(graph);
 
-    // Render 劣势对手 & teammates first, solid team edges on top for visual clarity
     const ordered = [
       ...graph.edges.filter(edge => edge.kind === 'counter'),
-      ...graph.edges.filter(edge => edge.kind === 'teammate'),
-      ...graph.edges.filter(edge => edge.kind === 'team')
+      ...graph.edges.filter(edge => edge.kind === 'teammate')
     ];
 
     for (const edge of ordered) {
@@ -195,9 +292,7 @@ export function createTeamBuilder({
       path.dataset.source = edge.source;
       path.dataset.target = edge.target;
       path.dataset.kind = edge.kind;
-      const strokeWidth = edge.kind === 'team'
-        ? (2.2 + Math.min(1.8, (edge.weight || 0) * 3.5))
-        : (1.5 + Math.min(1.6, (edge.weight || 0) * 2.6));
+      const strokeWidth = 1.6 + Math.min(1.8, (edge.weight || 0) * 2.8);
       path.style.strokeWidth = `${strokeWidth.toFixed(2)}px`;
       svg.appendChild(path);
       edgePaths.set(edge.id, { path, edge });
@@ -357,7 +452,7 @@ export function createTeamBuilder({
     actions.innerHTML = `
       <span class="tb-team-counter">已选 <strong>${teamIds.length}</strong> / ${MAX_TEAM_SIZE}</span>
       <button type="button" class="tb-btn" data-tb-reset ${customPositions.size ? '' : 'disabled'}>重置排版</button>
-      <button type="button" class="tb-btn" data-tb-copy ${teamIds.length ? '' : 'disabled'}>复制队伍</button>
+      <button type="button" class="tb-btn" data-tb-copy>复制 / 导入队伍</button>
       <button type="button" class="tb-btn tb-btn-danger" data-tb-clear ${teamIds.length ? '' : 'disabled'}>清空</button>
     `;
 
@@ -372,22 +467,8 @@ export function createTeamBuilder({
       onTeamChange?.(teamIds);
       void render();
     });
-    const copyBtn = actions.querySelector('[data-tb-copy]');
-    copyBtn.addEventListener('click', async () => {
-      const idx = getCurrentIndex();
-      const lines = teamIds.map((id, i) => {
-        const p = lookup.get(id);
-        return `${i + 1}. ${p?.zh ? `${p.zh} (${p.en})` : (p?.en || id)}`;
-      });
-      const text = `${idx ? `[${idx.format} · ${idx.month}]\n` : ''}${lines.join('\n')}`;
-      try {
-        await navigator.clipboard.writeText(text);
-        copyBtn.textContent = '已复制 ✓';
-        setTimeout(() => { copyBtn.textContent = '复制队伍'; }, 1600);
-      } catch {
-        copyBtn.textContent = '复制失败';
-        setTimeout(() => { copyBtn.textContent = '复制队伍'; }, 1600);
-      }
+    actions.querySelector('[data-tb-copy]').addEventListener('click', () => {
+      openShowdownModal(lookup);
     });
 
     topBar.appendChild(pickerWrap);
@@ -451,7 +532,6 @@ export function createTeamBuilder({
       <div class="tb-zone tb-zone-left" aria-hidden="true">
         <div class="tb-zone-head">
           <span class="tb-zone-title">推荐队友</span>
-          <span class="tb-zone-sub">${graph.teammateNodes.length} 只</span>
         </div>
       </div>
       <div class="tb-zone tb-zone-center" aria-hidden="true">
@@ -463,7 +543,6 @@ export function createTeamBuilder({
       <div class="tb-zone tb-zone-right" aria-hidden="true">
         <div class="tb-zone-head">
           <span class="tb-zone-title">劣势对手</span>
-          <span class="tb-zone-sub">${graph.counterNodes.length} 只</span>
         </div>
       </div>
     `;
@@ -480,17 +559,10 @@ export function createTeamBuilder({
     nodesLayer.className = 'tb-nodes-layer';
     stage.appendChild(nodesLayer);
 
-    // Bottom inspector bar element (created ahead so hover listeners can reference it)
+    // Bottom inspector bar element (no legend)
     const footerBar = document.createElement('div');
     footerBar.className = 'tb-footer';
-    footerBar.innerHTML = `
-      <div class="tb-legend" aria-label="连线图例">
-        <span class="tb-legend-item"><svg width="30" height="10" viewBox="0 0 30 10"><line x1="1" y1="5" x2="29" y2="5" class="tb-edge tb-edge-team" style="stroke-width:2.6px"/></svg>已选队伍（实线）</span>
-        <span class="tb-legend-item"><svg width="30" height="10" viewBox="0 0 30 10"><line x1="1" y1="5" x2="29" y2="5" class="tb-edge tb-edge-teammate" style="stroke-width:2.2px"/></svg>常见队友（虚线）</span>
-        <span class="tb-legend-item"><svg width="34" height="10" viewBox="0 0 34 10"><line x1="1" y1="5" x2="33" y2="5" class="tb-edge tb-edge-counter" style="stroke-width:2.2px"/></svg>劣势对手（点划线）</span>
-      </div>
-      <div class="tb-inspector" aria-live="polite"></div>
-    `;
+    footerBar.innerHTML = `<div class="tb-inspector" aria-live="polite"></div>`;
     const inspectorEl = footerBar.querySelector('.tb-inspector');
     renderInspector(inspectorEl, null, lookup);
 
@@ -500,7 +572,6 @@ export function createTeamBuilder({
       starter.className = 'tb-starter';
       starter.innerHTML = `
         <h3>选择一只核心宝可梦开始互动配队</h3>
-        <p>左：<strong>推荐队友</strong>（虚线） · 中：<strong>已选队伍</strong>（实线） · 右：<strong>劣势对手</strong>（点划线）</p>
         <div class="tb-starter-grid"></div>
       `;
       const grid = starter.querySelector('.tb-starter-grid');
@@ -602,6 +673,9 @@ export function createTeamBuilder({
         btn.addEventListener('mouseleave', onLeave);
         btn.addEventListener('focus', onEnter);
         btn.addEventListener('blur', onLeave);
+
+        // Prevent native browser image drag from hijacking pointer drag on the avatar
+        btn.addEventListener('dragstart', event => event.preventDefault());
 
         // Pointer drag + click distinction
         let pointerState = null;

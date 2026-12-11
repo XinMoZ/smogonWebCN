@@ -281,29 +281,6 @@ export function buildTeamGraph({
   const selectedCounterSet = new Set(counterNodes.map(node => node.id));
   const counterEdges = rawCounterEdges.filter(edge => selectedCounterSet.has(edge.target));
 
-  // Pass 3: solid edges between selected team members
-  const teamEdges = [];
-  for (let i = 0; i < uniqueTeam.length; i++) {
-    for (let j = i + 1; j < uniqueTeam.length; j++) {
-      const a = uniqueTeam[i];
-      const b = uniqueTeam[j];
-      const detailA = detailsById.get(a);
-      const detailB = detailsById.get(b);
-      const shareAB = detailA?.teammates?.find(row => toId(row.name) === b)?.share || 0;
-      const shareBA = detailB?.teammates?.find(row => toId(row.name) === a)?.share || 0;
-      const synergy = Math.max(shareAB, shareBA);
-      teamEdges.push({
-        id: `team:${a}-${b}`,
-        kind: 'team',
-        source: a,
-        target: b,
-        sourceSlot: i,
-        targetSlot: j,
-        weight: synergy
-      });
-    }
-  }
-
   // Dynamic height ensures 6 vertical team nodes and 8 side nodes have generous spacing
   const maxSideCount = Math.max(teammateNodes.length, counterNodes.length);
   const canvasHeight = teamNodes.length >= 6
@@ -344,7 +321,7 @@ export function buildTeamGraph({
     teamNodes,
     teammateNodes,
     counterNodes,
-    edges: [...teamEdges, ...teammateEdges, ...counterEdges]
+    edges: [...teammateEdges, ...counterEdges]
   };
 }
 
