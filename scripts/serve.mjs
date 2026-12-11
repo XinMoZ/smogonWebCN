@@ -12,10 +12,19 @@ const port=Number(process.env.PORT||5173),host=process.env.HOST||'127.0.0.1';
 // Bind first; the background import must never delay browsing existing data.
 let updater;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const vendorFiles = new Map([
+  ['/vendor/smogon-calc-data.min.js', resolve(root, 'node_modules/@smogon/calc/dist/data/production.min.js')],
+  ['/vendor/smogon-calc.min.js', resolve(root, 'node_modules/@smogon/calc/dist/production.min.js')]
+]);
 const server=http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname);
+    if(vendorFiles.has(pathname)) {
+      const content = await readFile(vendorFiles.get(pathname));
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }).end(content);
+      return;
+    }
     if(pathname==='/api/manifest') {
       res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(await localManifest(root)));return;
     }

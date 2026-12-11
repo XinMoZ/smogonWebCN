@@ -3,6 +3,8 @@ import { renderRows, renderCounters, configureNames } from './render.mjs';
 import { search } from './search.mjs';
 import { renderAvatarHtml, hydrateAvatars } from './avatar.mjs';
 import { createTeamBuilder } from './team-builder.mjs';
+import { createSpeedTierTool } from './speed-tiers.mjs';
+import { createDamageCalcTool } from './damage-calc.mjs';
 import {
   availableFormats,
   availableRatings,
@@ -28,6 +30,8 @@ let retryAfterUpdate = false;
 let lastRecoveryAttempt = null;
 let initialized = false;
 let teamBuilder = null;
+let speedTierTool = null;
+let damageCalcTool = null;
 
 const chunks = new Map();
 
@@ -96,7 +100,7 @@ function syncUrl() {
     const params = new URLSearchParams();
     const kind = $('search-kind').value;
     if (kind && kind !== 'pokemon') params.set('kind', kind);
-    if (kind === 'pokemon' || kind === 'team') {
+    if (['pokemon', 'team', 'speed', 'calc'].includes(kind)) {
       if ($('series').value) params.set('series', $('series').value);
       if ($('month').value) params.set('month', $('month').value);
       if ($('format').value) params.set('format', $('format').value);
@@ -119,15 +123,17 @@ function setKindUi(kind) {
     tab.setAttribute('aria-selected', String(tab.dataset.kind === kind));
   });
   $('search').placeholder = SEARCH_PLACEHOLDERS[kind] || SEARCH_PLACEHOLDERS.pokemon;
-  const usesSnapshot = kind === 'pokemon' || kind === 'team';
-  const isTeam = kind === 'team';
+  const usesSnapshot = ['pokemon', 'team', 'speed', 'calc'].includes(kind);
+  const isTool = ['team', 'speed', 'calc'].includes(kind);
   $('snapshot-controls').hidden = !usesSnapshot;
   const metaStrip = document.querySelector('.meta-strip');
   if (metaStrip) metaStrip.hidden = !usesSnapshot;
   const searchBox = $('search-box');
-  if (searchBox) searchBox.hidden = isTeam;
-  $('workspace').hidden = isTeam;
-  $('team-builder').hidden = !isTeam;
+  if (searchBox) searchBox.hidden = isTool;
+  $('workspace').hidden = isTool;
+  $('team-builder').hidden = kind !== 'team';
+  $('speed-tiers').hidden = kind !== 'speed';
+  $('damage-calc').hidden = kind !== 'calc';
   updateFormatHint();
 }
 
@@ -135,7 +141,7 @@ function updateFormatHint() {
   const hint = $('format-hint');
   if (!hint) return;
   const kind = $('search-kind').value;
-  if (kind === 'team') {
+  if (['team', 'speed', 'calc'].includes(kind)) {
     hint.hidden = true;
     return;
   }
@@ -441,6 +447,10 @@ async function load() {
       selectPokemon(selectedPokemon || entries[0].id);
     } else if ($('search-kind').value === 'team') {
       void teamBuilder?.onSnapshotChange();
+    } else if ($('search-kind').value === 'speed') {
+      void speedTierTool?.render();
+    } else if ($('search-kind').value === 'calc') {
+      damageCalcTool?.onSnapshotChange();
     }
   } catch (error) {
     if (version === revision) {
@@ -460,6 +470,16 @@ function switchKind(kind) {
   ++detailRevision;
   if (kind === 'team') {
     void teamBuilder?.render();
+    syncUrl();
+    return;
+  }
+  if (kind === 'speed') {
+    void speedTierTool?.render();
+    syncUrl();
+    return;
+  }
+  if (kind === 'calc') {
+    void damageCalcTool?.render();
     syncUrl();
     return;
   }
@@ -672,7 +692,7 @@ try {
   }
 
   const params = new URLSearchParams(location.search);
-  const initialKind = ['pokemon', 'team', 'move', 'item', 'ability'].includes(params.get('kind')) ? params.get('kind') : 'pokemon';
+  const initialKind = ['pokemon', 'team', 'speed', 'calc', 'move', 'item', 'ability'].includes(params.get('kind')) ? params.get('kind') : 'pokemon';
   const initialId = params.get('id');
   const initialTeam = (params.get('team') || '').split(',').map(v => v.trim()).filter(Boolean);
 
@@ -689,6 +709,23 @@ try {
     }
   });
   if (initialTeam.length) teamBuilder.setTeam(initialTeam);
+
+  speedTierTool = createSpeedTierTool({
+    container: $('speed-tiers'),
+    getEntries: () => entries,
+    getCatalog: () => catalog,
+    getCurrentIndex: () => currentIndex,
+    getSelectedPokemon: () => selectedPokemon
+  });
+
+  damageCalcTool = createDamageCalcTool({
+    container: $('damage-calc'),
+    getEntries: () => entries,
+    getCatalog: () => catalog,
+    getCurrentIndex: () => currentIndex,
+    fetchDetail,
+    getSelectedPokemon: () => selectedPokemon
+  });
 
   const seriesList = availableSeries(manifest.snapshots);
   options('series', seriesList.map(value => [
@@ -732,6 +769,10 @@ try {
 
   if (initialKind === 'team') {
     await teamBuilder.render();
+  } else if (initialKind === 'speed') {
+    await speedTierTool.render();
+  } else if (initialKind === 'calc') {
+    await damageCalcTool.render();
   } else if (initialKind !== 'pokemon') {
     const list = catalog?.[initialKind] || [];
     const target = list.find(item => item.id === initialId) || list[0];

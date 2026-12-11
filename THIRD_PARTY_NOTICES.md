@@ -14,6 +14,10 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+## @smogon/calc
+
+Damage calculation engine, battle mechanics, and Pokémon base stat data for the Speed Tier Calculator and Damage Calculator are provided by `@smogon/calc` (MIT License), https://github.com/smogon/damage-calc .
+
 ## Other data sources
 
 English competitive descriptions and move data: Pokémon Showdown contributors, server/data (MIT), https://github.com/smogon/pokemon-showdown . Game flavor texts and localized names: PokéAPI, https://pokeapi.co/ . Community translations are not official Smogon Chinese publications.

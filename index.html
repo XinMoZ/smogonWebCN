@@ -59,6 +59,8 @@
         <div class="kind-tabs" role="tablist" aria-label="查询类型">
           <button type="button" class="kind-tab" role="tab" data-kind="pokemon" aria-selected="true">宝可梦统计</button>
           <button type="button" class="kind-tab" role="tab" data-kind="team" aria-selected="false">互动配队</button>
+          <button type="button" class="kind-tab" role="tab" data-kind="speed" aria-selected="false">速度线</button>
+          <button type="button" class="kind-tab" role="tab" data-kind="calc" aria-selected="false">伤害计算</button>
           <button type="button" class="kind-tab" role="tab" data-kind="move" aria-selected="false">招式词典</button>
           <button type="button" class="kind-tab" role="tab" data-kind="item" aria-selected="false">道具词典</button>
           <button type="button" class="kind-tab" role="tab" data-kind="ability" aria-selected="false">特性词典</button>
@@ -66,6 +68,8 @@
         <select id="search-kind" class="sr-only" aria-label="查询类型">
           <option value="pokemon">宝可梦环境统计</option>
           <option value="team">互动配队</option>
+          <option value="speed">速度线</option>
+          <option value="calc">伤害计算</option>
           <option value="move">招式词典</option>
           <option value="item">道具词典</option>
           <option value="ability">特性词典</option>
@@ -124,6 +128,8 @@
     </div>
 
     <section id="team-builder" class="team-builder" aria-label="互动配队图谱" hidden></section>
+    <section id="speed-tiers" class="tool-stage" aria-label="宝可梦速度线计算" hidden></section>
+    <section id="damage-calc" class="tool-stage" aria-label="宝可梦伤害计算器" hidden></section>
 
     <footer class="site-footer">
       <span>独立社区工具 · 中文名称与效果参考 PokéAPI 与 Smogon 社区资料 · 非官方产品</span>
