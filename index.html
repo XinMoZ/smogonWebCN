@@ -3,26 +3,130 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#112922">
+  <meta name="theme-color" content="#102921">
   <title>对战资料站 · 中文 Singles</title>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('smogon-cn-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1512' : '#102921');
+      } catch {}
+    })();
+  </script>
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-  <header><a class="brand" href="/">对战资料站 <span>CN / SINGLES</span></a><span class="tag">Pokémon Showdown 6v6</span></header>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3 12h6.2m5.6 0H21"/>
+            <circle cx="12" cy="12" r="2.6"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>对战资料站</strong>
+          <small>CN / SINGLES</small>
+        </span>
+      </a>
+      <div class="header-actions">
+        <span class="header-pill tag">Pokémon Showdown 6v6</span>
+        <div class="update-pill" id="update-pill" data-state="idle">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="update-status" role="status" aria-live="polite">检查更新中…</span>
+        </div>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="切换深色或浅色主题" title="切换深色 / 浅色主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
   <main>
-    <aside class="notice">当前为演示数据，数值不代表真实天梯环境。Smogon 统计按月发布，并非实时数据。</aside>
-    <label class="search-label" for="search-kind">查询类型<select id="search-kind"><option value="pokemon">宝可梦环境统计</option><option value="move">招式词典</option><option value="item">道具词典</option><option value="ability">特性词典</option></select></label>
-    <label class="search-label" for="search">搜索</label><input id="search" type="search" placeholder="中文、English、拼音或首字母，例如：赛富豪 / sfh" autocomplete="off">
-    <section class="controls" aria-label="数据筛选">
-      <label>规则系列<select id="series"></select></label>
-      <label>月份<select id="month"></select></label>
-      <label>对战规则<select id="format"></select></label>
-      <label>Rating cutoff<select id="rating"></select></label>
+    <section class="toolbar" aria-label="查询与筛选">
+      <div class="toolbar-top">
+        <div class="kind-tabs" role="tablist" aria-label="查询类型">
+          <button type="button" class="kind-tab" role="tab" data-kind="pokemon" aria-selected="true">宝可梦统计</button>
+          <button type="button" class="kind-tab" role="tab" data-kind="move" aria-selected="false">招式词典</button>
+          <button type="button" class="kind-tab" role="tab" data-kind="item" aria-selected="false">道具词典</button>
+          <button type="button" class="kind-tab" role="tab" data-kind="ability" aria-selected="false">特性词典</button>
+        </div>
+        <select id="search-kind" class="sr-only" aria-label="查询类型">
+          <option value="pokemon">宝可梦环境统计</option>
+          <option value="move">招式词典</option>
+          <option value="item">道具词典</option>
+          <option value="ability">特性词典</option>
+        </select>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+          <label class="sr-only" for="search">搜索</label>
+          <input id="search" type="search" placeholder="搜索中文、English、拼音或首字母（如：赛富豪 / sfh）" autocomplete="off">
+          <button type="button" id="search-clear" class="search-clear" aria-label="清空搜索" hidden>×</button>
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        </div>
+      </div>
+
+      <section class="controls" id="snapshot-controls" aria-label="数据筛选">
+        <label class="control-field">
+          <span>规则系列</span>
+          <select id="series"></select>
+        </label>
+        <label class="control-field">
+          <span>月份</span>
+          <select id="month"></select>
+        </label>
+        <label class="control-field">
+          <span>对战规则</span>
+          <select id="format"></select>
+        </label>
+        <label class="control-field">
+          <span>Rating Cutoff</span>
+          <select id="rating"></select>
+        </label>
+      </section>
+
+      <div class="meta-strip">
+        <aside class="notice" id="notice">正在读取环境数据，Smogon 统计按月发布，并非实时天梯数据。</aside>
+        <div class="status-group">
+          <span id="status" role="status" aria-live="polite"></span>
+          <button type="button" id="retry-btn" class="retry-btn" hidden>重新加载</button>
+        </div>
+      </div>
+      <p id="format-hint" class="format-hint" hidden></p>
     </section>
-    <p id="update-status" class="detail-note" role="status" aria-live="polite"></p>
-    <div id="status" role="status" aria-live="polite"></div>
-    <div class="workspace"><section class="results" aria-label="查询结果"><div class="section-title"><h2 id="list-title">环境使用率</h2><span id="count"></span></div><div id="list" role="region" aria-labelledby="list-title" tabindex="0"></div></section><section id="detail" aria-label="查询详情"></section></div>
-    <footer>独立社区工具 · 数据来源与更新时间随数据快照展示 · 非官方产品</footer>
-  </main><script type="module" src="/src/app.mjs"></script>
+
+    <div class="workspace">
+      <section class="results" id="results-pane" aria-label="查询结果">
+        <div class="section-title">
+          <h2 id="list-title">环境使用率</h2>
+          <span id="count" class="count-badge">0 只</span>
+        </div>
+        <div id="list" role="region" aria-labelledby="list-title" tabindex="0"></div>
+      </section>
+
+      <section id="detail" aria-label="查询详情"></section>
+    </div>
+
+    <footer class="site-footer">
+      <span>独立社区工具 · 中文名称与效果参考 PokéAPI 与 Smogon 社区资料 · 非官方产品</span>
+      <span class="footer-tip">快捷键：<kbd>/</kbd> 聚焦搜索 · <kbd>Esc</kbd> 清空</span>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/app.mjs"></script>
 </body>
 </html>
