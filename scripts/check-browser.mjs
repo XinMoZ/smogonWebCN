@@ -12,6 +12,18 @@ try {
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:5173/');
   await page.locator('#list .pokemon').first().waitFor();
+  assert.equal(await page.locator('.intro').count(),0);
+  async function checkListScroll() {
+    assert.ok(await page.locator('#list').evaluate(list=>{
+      const pageTop=window.scrollY;
+      list.scrollTop=0;list.scrollTop=100;
+      return list.scrollHeight>list.clientHeight && list.scrollTop>0 && window.scrollY===pageTop;
+    }),'Results must scroll independently of the page');
+  }
+  for(const kind of ['move','item','ability','pokemon']) {
+    await page.locator('#search-kind').selectOption(kind);
+    await checkListScroll();
+  }
   assert.equal(await page.locator('#series').inputValue(),'champions');
   assert.equal(await page.locator('#format').inputValue(),'gen9championsou');
   const latest=await page.locator('#month').inputValue();
@@ -87,6 +99,8 @@ try {
   assert.ok((await page.locator('#detail').innerText()).includes('再生力'));
   assert.ok((await page.locator('#detail').innerText()).includes('回复'));
   await page.setViewportSize({width:390,height:844});
+  await page.locator('#search').fill('');
+  await checkListScroll();
   await page.locator('#search-kind').selectOption('pokemon');
   await page.locator('#search').fill('');
   await page.locator('#series').selectOption('gen3');

@@ -18,6 +18,7 @@ function renderList() {
   $('count').textContent = `${filtered.length} ${kind==='pokemon'?'只':'项'}`;
   $('list-title').textContent = kind === 'pokemon' ? (query.trim()?'宝可梦名称搜索':'环境使用率') : {move:'招式词典',item:'道具词典',ability:'特性词典'}[kind];
   $('list').innerHTML = filtered.length ? filtered.map(entry => `<button class="pokemon" data-id="${escape(entry.id)}" data-kind="${kind}" aria-pressed="${kind==='pokemon'&&entry.id===selectedPokemon}"><span class="rank">${entry.rank ? `#${entry.rank}` : ''}</span><span class="names"><strong>${escape(entry.zh || entry.en)}</strong><small>${escape(entry.en)}</small></span>${entry.usage === undefined ? (kind==='pokemon'?'<small>当前快照无数据</small>':'') : `<span class="usage">${percent(entry.usage)}</span>`}</button>`).join('') : '<p class="empty">没有匹配结果，试试中文、英文或拼音。</p>';
+  $('list').scrollTop=0;
 }
 async function fetchDetail(id, index) {
   if (index.detailLayout !== 'buckets-v1') return json(`${index.directory}/${id}.json`);
