@@ -1,6 +1,7 @@
 import { renderGlossary } from './glossary.mjs';
 import { renderRows, renderCounters, configureNames } from './render.mjs';
 import { search } from './search.mjs';
+import { renderAvatarHtml, hydrateAvatars } from './avatar.mjs';
 import { createTeamBuilder } from './team-builder.mjs';
 import {
   availableFormats,
@@ -135,8 +136,7 @@ function updateFormatHint() {
   if (!hint) return;
   const kind = $('search-kind').value;
   if (kind === 'team') {
-    hint.hidden = false;
-    hint.textContent = '互动配队基于当前快照的常见队友与克制关系：实线连队内成员，虚线连 Top 5 常见队友（扣除队内已有），点划线连克制威胁。';
+    hint.hidden = true;
     return;
   }
   if (kind !== 'pokemon') {
@@ -213,14 +213,17 @@ function renderList() {
         ? (kind === 'pokemon' ? '<span class="no-data-tag">无统计</span>' : '')
         : `<span class="usage-col"><span class="usage">${percent(entry.usage)}</span><span class="usage-mini-track" aria-hidden="true"><span class="usage-mini-fill" style="width:${barWidth}%"></span></span></span>`;
       const isSelected = entry.id === activeId;
+      const avatarHtml = kind === 'pokemon' ? renderAvatarHtml(entry, 'poke-avatar-sm') : '';
       return `<button type="button" class="pokemon" data-id="${escape(entry.id)}" data-kind="${kind}" aria-pressed="${isSelected}">
         <span class="rank${rankClass}">${entry.rank ? `#${entry.rank}` : ''}</span>
+        ${avatarHtml}
         <span class="names"><strong>${escape(entry.zh || entry.en)}</strong><small>${escape(entry.en)}</small></span>
         ${rightCol}
       </button>`;
     }).join('')
     : '<p class="empty">没有匹配结果，试试中文、英文、拼音或首字母。</p>';
 
+  hydrateAvatars($('list'));
   $('list').scrollTop = 0;
 }
 
@@ -277,13 +280,17 @@ async function selectPokemon(id, { scrollToDetail = false } = {}) {
     $('detail').innerHTML = `<article class="detail-card">
       <div class="detail-topbar"><button type="button" class="back-btn mobile-back-btn" data-scroll-list>↑ 返回列表</button></div>
       <div class="detail-hero">
-        <div class="detail-title-group">
-          <h2>${escape(name?.zh || name?.en || id)}</h2>
-          <p class="detail-en">${escape(name?.en || id)}</p>
+        <div class="detail-identity">
+          ${renderAvatarHtml(name || { id, en: id }, 'poke-avatar-lg')}
+          <div class="detail-title-group">
+            <h2>${escape(name?.zh || name?.en || id)}</h2>
+            <p class="detail-en">${escape(name?.en || id)}</p>
+          </div>
         </div>
       </div>
       <p class="detail-note">当前月份、分级与分段未提供该宝可梦的统计。请尝试切换其他月份、分级或分段查看；无统计不代表被禁止使用。</p>
     </article>`;
+    hydrateAvatars($('detail'));
     return;
   }
 
@@ -308,7 +315,7 @@ async function selectPokemon(id, { scrollToDetail = false } = {}) {
     const ratingLabel = Number(currentIndex.rating) === 0 ? '全部分段' : `${currentIndex.rating}+`;
     const navLinks = [
       ...groups.map(group => `<a href="#${group.id}">${group.nav}</a>`),
-      '<a href="#sec-counters">克制关系</a>'
+      '<a href="#sec-counters">劣势对手</a>'
     ].join('');
 
     const cardsHtml = groups.map(group => {
@@ -325,9 +332,9 @@ async function selectPokemon(id, { scrollToDetail = false } = {}) {
 
     const countersCount = detail.counters?.length ? `${detail.counters.length} 项` : '';
     const countersHtml = `<section id="sec-counters" class="stat-group">
-      <div class="stat-group-head"><h3>Checks & Counters</h3>${countersCount ? `<span class="stat-group-count">${countersCount}</span>` : ''}</div>
+      <div class="stat-group-head"><h3>劣势对手</h3>${countersCount ? `<span class="stat-group-count">${countersCount}</span>` : ''}</div>
       ${detail.counters?.length ? renderCounters(detail.counters) : '<p class="detail-note">此快照未提供该项统计。</p>'}
-      <p class="detail-note">克制统计来自历史遭遇，不等同于单挑胜率；chaos 未提供 KO 与换出比例的拆分。EV 顺序：HP / Atk / Def / SpA / SpD / Spe。</p>
+      <p class="detail-note">劣势对手统计来自历史遭遇，不等同于单挑胜率；chaos 未提供 KO 与换出比例的拆分。EV 顺序：HP / Atk / Def / SpA / SpD / Spe。</p>
     </section>`;
 
     const generatedText = currentIndex.generatedAt && !Number.isNaN(Date.parse(currentIndex.generatedAt))
@@ -340,14 +347,17 @@ async function selectPokemon(id, { scrollToDetail = false } = {}) {
     $('detail').innerHTML = `<article class="detail-card">
       <div class="detail-topbar"><button type="button" class="back-btn mobile-back-btn" data-scroll-list>↑ 返回列表</button></div>
       <div class="detail-hero">
-        <div class="detail-title-group">
-          <h2>${escape(entry.zh || entry.en)}</h2>
-          <p class="detail-en">${escape(entry.en)}</p>
-          <div class="detail-badges">
-            <span class="meta-badge meta-badge-accent">${escape(formatLabel(currentIndex.format, manifest.formats[currentIndex.format]))}</span>
-            <span class="meta-badge">${escape(currentIndex.month)}</span>
-            <span class="meta-badge">${escape(ratingLabel)}</span>
-            <button type="button" class="team-cta-btn${inTeam ? ' is-in' : ''}" data-add-team-id="${escape(entry.id)}">${teamBtnLabel}</button>
+        <div class="detail-identity">
+          ${renderAvatarHtml(entry, 'poke-avatar-lg')}
+          <div class="detail-title-group">
+            <h2>${escape(entry.zh || entry.en)}</h2>
+            <p class="detail-en">${escape(entry.en)}</p>
+            <div class="detail-badges">
+              <span class="meta-badge meta-badge-accent">${escape(formatLabel(currentIndex.format, manifest.formats[currentIndex.format]))}</span>
+              <span class="meta-badge">${escape(currentIndex.month)}</span>
+              <span class="meta-badge">${escape(ratingLabel)}</span>
+              <button type="button" class="team-cta-btn${inTeam ? ' is-in' : ''}" data-add-team-id="${escape(entry.id)}">${teamBtnLabel}</button>
+            </div>
           </div>
         </div>
         <div class="metrics">
@@ -359,6 +369,7 @@ async function selectPokemon(id, { scrollToDetail = false } = {}) {
       <div class="detail-grid">${cardsHtml}${countersHtml}</div>
       <p class="detail-note detail-footer-note">${currentIndex.demo ? '演示快照 · 非真实环境数据' : `来源：Smogon 官方月度统计 · 导入时间 ${escape(generatedText)}`}</p>
     </article>`;
+    hydrateAvatars($('detail'));
 
     if (scrollToDetail && window.matchMedia('(max-width: 820px)').matches) {
       $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });

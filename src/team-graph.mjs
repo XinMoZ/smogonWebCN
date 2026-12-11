@@ -1,94 +1,32 @@
 import { toId } from './search.mjs';
+export { spriteSlug, spriteUrls, avatarPalette, avatarMonogram } from './avatar.mjs';
 
 export const MAX_TEAM_SIZE = 6;
-export const TEAMMATE_LIMIT = 5;
-export const COUNTER_LIMIT = 5;
+export const MAX_SIDE_NODES = 8;
+const RELEVANT_LINK_WINDOW = 12;
 
-const HYPHENATED_SPECIES = new Set([
-  'ho-oh',
-  'porygon-z',
-  'jangmo-o',
-  'hakamo-o',
-  'kommo-o',
-  'wo-chien',
-  'chien-pao',
-  'ting-lu',
-  'chi-yu',
-  'type: null'
-]);
-
-const AVATAR_PALETTES = [
-  ['#1b764e', '#34d399'],
-  ['#2563eb', '#60a5fa'],
-  ['#7c3aed', '#a78bfa'],
-  ['#c2410c', '#fb923c'],
-  ['#0f766e', '#2dd4bf'],
-  ['#be185d', '#f472b6'],
-  ['#a16207', '#facc15'],
-  ['#4338ca', '#818cf8']
-];
-
-export function spriteSlug(entry) {
-  const en = String(entry?.en || entry?.id || '').trim();
-  const lower = en.toLowerCase();
-  if (!en) return '';
-  if (HYPHENATED_SPECIES.has(lower)) return toId(en);
-  if (lower === 'nidoran-f' || lower === 'nidoran♀') return 'nidoranf';
-  if (lower === 'nidoran-m' || lower === 'nidoran♂') return 'nidoranm';
-  const parts = en.split('-');
-  if (parts.length === 1) return toId(en);
-  const base = toId(parts[0]);
-  const form = toId(parts.slice(1).join(''));
-  return form ? `${base}-${form}` : base;
-}
-
-export function spriteUrls(entry) {
-  const slug = spriteSlug(entry);
-  const id = entry?.id || toId(entry?.en || '');
-  const urls = [];
-  if (slug) urls.push(`https://play.pokemonshowdown.com/sprites/dex/${slug}.png`);
-  if (id && id !== slug) urls.push(`https://play.pokemonshowdown.com/sprites/dex/${id}.png`);
-  if (slug) urls.push(`https://play.pokemonshowdown.com/sprites/gen5/${slug}.png`);
-  return urls;
-}
-
-export function avatarPalette(id) {
-  let hash = 0;
-  for (const ch of String(id || '')) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return AVATAR_PALETTES[hash % AVATAR_PALETTES.length];
-}
-
-export function avatarMonogram(entry) {
-  const zh = String(entry?.zh || '').replace(/（.*?）|\(.*?\)/g, '').trim();
-  if (zh) return zh.slice(0, 2);
-  const en = String(entry?.en || entry?.id || '?').trim();
-  return en.slice(0, 2).toUpperCase();
-}
+const TEAM_RADIUS = 34;
+const SIDE_RADIUS = 30;
 
 function resolvePokemon(nameOrId, lookup) {
   const id = toId(nameOrId);
   return lookup.get(id) || { id, en: nameOrId, zh: undefined };
 }
 
-function centerPositions(count, width, height) {
-  const cx = width * 0.55;
-  const cy = height * 0.5;
-  const presets = {
-    1: [[0, 0]],
-    2: [[0, -0.22], [0, 0.22]],
-    3: [[0, -0.27], [-0.048, 0.17], [0.048, 0.17]],
-    4: [[0, -0.30], [-0.058, 0], [0.058, 0], [0, 0.30]],
-    5: [[0, -0.32], [-0.064, -0.08], [0.064, -0.08], [-0.044, 0.27], [0.044, 0.27]],
-    6: [[-0.048, -0.30], [0.048, -0.30], [-0.068, 0], [0.068, 0], [-0.048, 0.30], [0.048, 0.30]]
-  };
-  const coords = presets[Math.min(count, 6)] || [];
-  return coords.map(([dx, dy]) => ({
-    x: cx + dx * width,
-    y: cy + dy * height
+function verticalTeamPositions(count, width, height) {
+  const cx = width * 0.54;
+  if (count <= 0) return [];
+  if (count === 1) return [{ x: cx, y: height * 0.5 }];
+  const topY = 96;
+  const bottomY = height - 82;
+  const span = bottomY - topY;
+  return Array.from({ length: count }, (_, idx) => ({
+    x: cx,
+    y: topY + (span * idx) / (count - 1)
   }));
 }
 
-function relaxZone(nodes, bounds, minDx, minDy, iterations = 54) {
+function relaxZone(nodes, bounds, minDx, minDy, iterations = 50) {
   for (let step = 0; step < iterations; step++) {
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
@@ -96,7 +34,6 @@ function relaxZone(nodes, bounds, minDx, minDy, iterations = 54) {
         const b = nodes[j];
         let dx = b.x - a.x;
         let dy = b.y - a.y;
-        // Elliptical separation accounts for wide caption pills underneath circular avatars
         const nx = dx / minDx;
         const ny = dy / minDy;
         let norm = Math.hypot(nx, ny);
@@ -106,7 +43,7 @@ function relaxZone(nodes, bounds, minDx, minDy, iterations = 54) {
           norm = Math.hypot(dx / minDx, dy / minDy);
         }
         if (norm < 1) {
-          const overlap = (1 - norm) * 0.56;
+          const overlap = (1 - norm) * 0.55;
           const pushX = (dx / (norm * minDx)) * minDx * overlap;
           const pushY = (dy / (norm * minDy)) * minDy * overlap;
           a.x -= pushX;
@@ -123,22 +60,11 @@ function relaxZone(nodes, bounds, minDx, minDy, iterations = 54) {
   }
 }
 
-function layoutOrganicZone(nodes, anchorById, bounds, side) {
+function layoutSideZone(nodes, anchorById, bounds, side) {
   if (!nodes.length) return;
   const count = nodes.length;
-  const cols = side === 'left'
-    ? (count <= 4 ? 2 : count <= 10 ? 3 : 4)
-    : (count <= 4 ? 1 : count <= 10 ? 2 : 3);
-
   const usableW = Math.max(1, bounds.maxX - bounds.minX);
   const usableH = Math.max(1, bounds.maxY - bounds.minY);
-
-  // Partition into columns by priority tier, then sort each column vertically by connected team Y
-  const buckets = Array.from({ length: cols }, () => []);
-  nodes.forEach((node, idx) => {
-    const tier = Math.min(cols - 1, Math.floor((idx * cols) / Math.max(count, 1)));
-    buckets[tier].push(node);
-  });
 
   const avgTeamY = node => {
     const ys = node.connectedTeamIds
@@ -147,48 +73,67 @@ function layoutOrganicZone(nodes, anchorById, bounds, side) {
     return ys.length ? ys.reduce((sum, v) => sum + v, 0) / ys.length : (bounds.minY + bounds.maxY) / 2;
   };
 
-  buckets.forEach((colNodes, tier) => {
-    colNodes.sort((a, b) => avgTeamY(a) - avgTeamY(b));
-    const colFrac = cols === 1 ? 0.5 : tier / (cols - 1);
-    const baseX = side === 'left'
-      ? bounds.maxX - colFrac * usableW
-      : bounds.minX + colFrac * usableW;
-
-    const colLen = colNodes.length;
-    colNodes.forEach((node, rowIdx) => {
-      // Stagger alternate columns slightly in Y for an organic hexagonal constellation feel
-      const stagger = (tier % 2 === 1 && colLen > 1) ? 0.06 : 0;
-      const evenFrac = colLen === 1 ? 0.5 : (rowIdx + 0.35) / (colLen - 0.3);
-      const clampedFrac = Math.max(0, Math.min(1, evenFrac + stagger));
-      const evenY = bounds.minY + clampedFrac * usableH;
-      const targetY = avgTeamY(node);
-      const jitterX = (((rowIdx * 29 + tier * 17) % 15) - 7) * (side === 'left' ? 1.8 : 1.2);
-
-      node.x = Math.max(bounds.minX, Math.min(bounds.maxX, baseX + jitterX));
-      node.y = Math.max(bounds.minY, Math.min(bounds.maxY, evenY * 0.78 + targetY * 0.22));
+  if (count <= 4) {
+    // Single airy curved arc sorted by barycenter Y to minimize crossings
+    const ordered = [...nodes].sort((a, b) => avgTeamY(a) - avgTeamY(b));
+    ordered.forEach((node, idx) => {
+      const frac = count === 1 ? 0.5 : idx / (count - 1);
+      // Gentle arc bowing outward at middle
+      const curve = Math.sin(frac * Math.PI);
+      const baseX = side === 'left'
+        ? bounds.maxX - usableW * (0.28 + curve * 0.24)
+        : bounds.minX + usableW * (0.26 + curve * 0.24);
+      const y = count === 1
+        ? (bounds.minY + bounds.maxY) / 2
+        : bounds.minY + usableH * (0.08 + frac * 0.84);
+      node.x = baseX;
+      node.y = y;
+      node.col = 0;
     });
-  });
+  } else {
+    // 5-8 nodes: brickwork-staggered 2 columns so outer-column edges glide through inner-column gaps
+    const innerCount = Math.ceil(count / 2);
+    const inner = nodes.slice(0, innerCount).sort((a, b) => avgTeamY(a) - avgTeamY(b));
+    const outer = nodes.slice(innerCount).sort((a, b) => avgTeamY(a) - avgTeamY(b));
 
-  const minDx = count > 14 ? 116 : side === 'left' ? 132 : 126;
-  const minDy = count > 14 ? 96 : 106;
-  relaxZone(nodes, bounds, minDx, minDy, 60);
+    const innerX = side === 'left' ? bounds.maxX - usableW * 0.10 : bounds.minX + usableW * 0.12;
+    const outerX = side === 'left' ? bounds.minX + usableW * 0.12 : bounds.maxX - usableW * 0.10;
+
+    inner.forEach((node, idx) => {
+      const frac = inner.length === 1 ? 0.5 : idx / (inner.length - 1);
+      // Slight inward curve at top & bottom for organic feel
+      const arcOffset = Math.sin(frac * Math.PI) * (side === 'left' ? -18 : 18);
+      node.x = innerX + arcOffset;
+      node.y = bounds.minY + usableH * (0.04 + frac * 0.92);
+      node.col = 0;
+    });
+
+    outer.forEach((node, idx) => {
+      // Place outer nodes right between the vertical slots of the inner column (brickwork)
+      const frac = (idx + 0.5) / outer.length;
+      const arcOffset = Math.sin(frac * Math.PI) * (side === 'left' ? -16 : 16);
+      node.x = outerX + arcOffset;
+      node.y = bounds.minY + usableH * (0.06 + frac * 0.88);
+      node.col = 1;
+    });
+  }
+
+  relaxZone(nodes, bounds, side === 'left' ? 142 : 134, 108, 48);
 }
 
 /**
  * Build the interactive team graph data structure.
  *
- * @param {object} options
- * @param {string[]} options.teamIds - ordered list of selected Pokémon IDs (max 6)
- * @param {Map<string, object>} options.detailsById - map of pokemonId -> snapshot detail
- * @param {Map<string, object>} options.pokemonLookup - map of pokemonId -> merged catalog+snapshot entry
- * @param {number} [options.width=1120]
- * @param {number} [options.height=640]
+ * Rules:
+ * - Center: up to 6 selected team members arranged in one vertical column.
+ * - Left: up to 8 total recommended teammates aggregated across the team (no per-member 5 cap).
+ * - Right: up to 8 total 劣势对手 (counters) aggregated across the team.
  */
 export function buildTeamGraph({
   teamIds,
   detailsById,
   pokemonLookup,
-  width = 1120,
+  width = 1140,
   height = 640
 }) {
   const uniqueTeam = [...new Set(teamIds.map(toId))].slice(0, MAX_TEAM_SIZE);
@@ -212,22 +157,25 @@ export function buildTeamGraph({
     };
   });
 
-  const teammateMap = new Map();
-  const counterMap = new Map();
-  const teammateEdges = [];
-  const counterEdges = [];
+  // Pass 1: aggregate non-team teammates across the team (using meaningful top window per member
+  // to avoid long-tail 0.1% noise turning the graph into a dense K_{m,n} web), then pick top 8 total.
+  const rawTeammates = new Map();
+  const rawTeammateEdges = [];
 
-  // Pass 1: Top 5 common teammates per team member, minus Pokémon already in the team
   for (const memberId of uniqueTeam) {
     const detail = detailsById.get(memberId);
     if (!detail) continue;
 
-    const topTeammates = (detail.teammates || []).slice(0, TEAMMATE_LIMIT);
-    for (const row of topTeammates) {
-      const target = resolvePokemon(row.name, pokemonLookup);
-      if (!target.id || teamSet.has(target.id)) continue;
+    const relevantMates = (detail.teammates || [])
+      .filter(row => {
+        const id = toId(row.name);
+        return id && !teamSet.has(id);
+      })
+      .slice(0, RELEVANT_LINK_WINDOW);
 
-      let node = teammateMap.get(target.id);
+    for (const row of relevantMates) {
+      const target = resolvePokemon(row.name, pokemonLookup);
+      let node = rawTeammates.get(target.id);
       if (!node) {
         node = {
           id: target.id,
@@ -240,11 +188,10 @@ export function buildTeamGraph({
           maxShare: 0,
           degree: 0,
           connectedTeamIds: [],
-          counteredTeamIds: [],
           x: 0,
           y: 0
         };
-        teammateMap.set(target.id, node);
+        rawTeammates.set(target.id, node);
       }
       if (!node.connectedTeamIds.includes(memberId)) {
         node.connectedTeamIds.push(memberId);
@@ -253,7 +200,7 @@ export function buildTeamGraph({
       node.score += row.share || 0;
       node.maxShare = Math.max(node.maxShare, row.share || 0);
 
-      teammateEdges.push({
+      rawTeammateEdges.push({
         id: `mate:${memberId}->${target.id}`,
         kind: 'teammate',
         source: memberId,
@@ -263,53 +210,59 @@ export function buildTeamGraph({
     }
   }
 
-  // Pass 2: Top counters per team member, minus Pokémon already in the team
+  const teammateNodes = [...rawTeammates.values()]
+    .sort((a, b) => (b.degree - a.degree) || (b.score - a.score) || a.id.localeCompare(b.id))
+    .slice(0, MAX_SIDE_NODES);
+
+  const selectedTeammateSet = new Set(teammateNodes.map(node => node.id));
+  const teammateEdges = rawTeammateEdges.filter(edge => selectedTeammateSet.has(edge.target));
+
+  // Pass 2: aggregate non-team 劣势对手 across the team (excluding selected left teammates so
+  // each side keeps its own pure edge style with zero orange/teal line stacking), then pick top 8 total.
+  const rawCounters = new Map();
+  const rawCounterEdges = [];
+
   for (const memberId of uniqueTeam) {
     const detail = detailsById.get(memberId);
     if (!detail) continue;
 
-    const topCounters = (detail.counters || []).slice(0, COUNTER_LIMIT);
-    for (const row of topCounters) {
+    const relevantCounters = (detail.counters || [])
+      .filter(row => {
+        const id = toId(row.name);
+        return id && !teamSet.has(id) && !selectedTeammateSet.has(id);
+      })
+      .slice(0, RELEVANT_LINK_WINDOW);
+
+    for (const row of relevantCounters) {
       const target = resolvePokemon(row.name, pokemonLookup);
-      if (!target.id || teamSet.has(target.id)) continue;
-
-      // If already on the left as a recommended teammate, keep one node and preserve the counter edge
-      if (teammateMap.has(target.id)) {
-        const dual = teammateMap.get(target.id);
-        if (!dual.counteredTeamIds.includes(memberId)) {
-          dual.counteredTeamIds.push(memberId);
-        }
-        dual.isDualThreat = true;
-      } else {
-        let node = counterMap.get(target.id);
-        if (!node) {
-          node = {
-            id: target.id,
-            en: target.en || row.name,
-            zh: row.zh || target.zh,
-            usage: target.usage,
-            rank: target.rank,
-            role: 'counter',
-            score: 0,
-            maxProbability: 0,
-            encounters: 0,
-            degree: 0,
-            connectedTeamIds: [],
-            x: 0,
-            y: 0
-          };
-          counterMap.set(target.id, node);
-        }
-        if (!node.connectedTeamIds.includes(memberId)) {
-          node.connectedTeamIds.push(memberId);
-          node.degree += 1;
-        }
-        node.score += row.probability || 0;
-        node.maxProbability = Math.max(node.maxProbability, row.probability || 0);
-        node.encounters += row.encounters || 0;
+      let node = rawCounters.get(target.id);
+      if (!node) {
+        node = {
+          id: target.id,
+          en: target.en || row.name,
+          zh: row.zh || target.zh,
+          usage: target.usage,
+          rank: target.rank,
+          role: 'counter',
+          score: 0,
+          maxProbability: 0,
+          encounters: 0,
+          degree: 0,
+          connectedTeamIds: [],
+          x: 0,
+          y: 0
+        };
+        rawCounters.set(target.id, node);
       }
+      if (!node.connectedTeamIds.includes(memberId)) {
+        node.connectedTeamIds.push(memberId);
+        node.degree += 1;
+      }
+      node.score += row.probability || 0;
+      node.maxProbability = Math.max(node.maxProbability, row.probability || 0);
+      node.encounters += row.encounters || 0;
 
-      counterEdges.push({
+      rawCounterEdges.push({
         id: `counter:${memberId}->${target.id}`,
         kind: 'counter',
         source: memberId,
@@ -321,7 +274,14 @@ export function buildTeamGraph({
     }
   }
 
-  // Solid edges connecting selected team members
+  const counterNodes = [...rawCounters.values()]
+    .sort((a, b) => (b.degree - a.degree) || (b.score - a.score) || (b.maxProbability - a.maxProbability) || a.id.localeCompare(b.id))
+    .slice(0, MAX_SIDE_NODES);
+
+  const selectedCounterSet = new Set(counterNodes.map(node => node.id));
+  const counterEdges = rawCounterEdges.filter(edge => selectedCounterSet.has(edge.target));
+
+  // Pass 3: solid edges between selected team members
   const teamEdges = [];
   for (let i = 0; i < uniqueTeam.length; i++) {
     for (let j = i + 1; j < uniqueTeam.length; j++) {
@@ -337,30 +297,23 @@ export function buildTeamGraph({
         kind: 'team',
         source: a,
         target: b,
+        sourceSlot: i,
+        targetSlot: j,
         weight: synergy
       });
     }
   }
 
-  const teammateNodes = [...teammateMap.values()].sort(
-    (a, b) => (b.degree - a.degree) || (b.score - a.score) || a.id.localeCompare(b.id)
-  );
-  const counterNodes = [...counterMap.values()].sort(
-    (a, b) => (b.degree - a.degree) || (b.maxProbability - a.maxProbability) || a.id.localeCompare(b.id)
-  );
-
-  // Dynamically expand height smoothly as side zones grow so labels never collide
+  // Dynamic height ensures 6 vertical team nodes and 8 side nodes have generous spacing
   const maxSideCount = Math.max(teammateNodes.length, counterNodes.length);
-  const canvasHeight = maxSideCount > 12
-    ? Math.max(height, 780)
-    : maxSideCount > 8
-      ? Math.max(height, 720)
-      : maxSideCount > 5
-        ? Math.max(height, 660)
-        : height;
+  const canvasHeight = teamNodes.length >= 6
+    ? Math.max(height, 740)
+    : (teamNodes.length >= 4 || maxSideCount >= 7)
+      ? Math.max(height, 680)
+      : height;
 
-  // Assign Center Team coordinates
-  const teamCoords = centerPositions(teamNodes.length, width, canvasHeight);
+  // Center vertical column
+  const teamCoords = verticalTeamPositions(teamNodes.length, width, canvasHeight);
   const anchorById = new Map();
   teamNodes.forEach((node, idx) => {
     node.x = teamCoords[idx].x;
@@ -368,19 +321,19 @@ export function buildTeamGraph({
     anchorById.set(node.id, node);
   });
 
-  // Left Zone: larger area (6% - 40% of width) with freer organic placement
-  layoutOrganicZone(
+  // Left zone (spacious area for recommended teammates)
+  layoutSideZone(
     teammateNodes,
     anchorById,
-    { minX: width * 0.065, maxX: width * 0.395, minY: 96, maxY: canvasHeight - 78 },
+    { minX: width * 0.068, maxX: width * 0.39, minY: 96, maxY: canvasHeight - 78 },
     'left'
   );
 
-  // Right Zone: counters (71.5% - 93.5% of width)
-  layoutOrganicZone(
+  // Right zone (劣势对手)
+  layoutSideZone(
     counterNodes,
     anchorById,
-    { minX: width * 0.715, maxX: width * 0.935, minY: 96, maxY: canvasHeight - 78 },
+    { minX: width * 0.70, maxX: width * 0.932, minY: 96, maxY: canvasHeight - 78 },
     'right'
   );
 
@@ -395,6 +348,116 @@ export function buildTeamGraph({
   };
 }
 
+function fanAngle(index, total, maxDeg = 34) {
+  if (total <= 1) return 0;
+  const frac = index / (total - 1) - 0.5;
+  return (frac * 2 * maxDeg * Math.PI) / 180;
+}
+
+/**
+ * Compute non-overlapping SVG path strings for every edge in the graph using
+ * perimeter port fanning and outer-spine team arcs.
+ */
+export function computeEdgePaths(graph) {
+  const nodeById = new Map(graph.nodes.map(node => [node.id, node]));
+  const paths = new Map();
+
+  // Group side-going edges per endpoint so ports fan evenly around each circle rim
+  const sourceLeft = new Map();
+  const sourceRight = new Map();
+  const targetIncoming = new Map();
+
+  const pushBucket = (map, key, item) => {
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(item);
+  };
+
+  for (const edge of graph.edges) {
+    if (edge.kind === 'team') continue;
+    const src = nodeById.get(edge.source);
+    const tgt = nodeById.get(edge.target);
+    if (!src || !tgt) continue;
+    const goesLeft = tgt.x < src.x;
+    pushBucket(goesLeft ? sourceLeft : sourceRight, edge.source, { edge, otherY: tgt.y });
+    pushBucket(targetIncoming, edge.target, { edge, otherY: src.y });
+  }
+
+  for (const list of [...sourceLeft.values(), ...sourceRight.values(), ...targetIncoming.values()]) {
+    list.sort((a, b) => a.otherY - b.otherY || a.edge.id.localeCompare(b.edge.id));
+  }
+
+  const slotIndex = (map, key, edgeId) => {
+    const list = map.get(key) || [];
+    const idx = list.findIndex(item => item.edge.id === edgeId);
+    return { idx: Math.max(0, idx), total: Math.max(1, list.length) };
+  };
+
+  for (const edge of graph.edges) {
+    const src = nodeById.get(edge.source);
+    const tgt = nodeById.get(edge.target);
+    if (!src || !tgt) continue;
+
+    if (edge.kind === 'team') {
+      const span = Math.abs((edge.targetSlot ?? 1) - (edge.sourceSlot ?? 0));
+      const sameCol = Math.abs(src.x - tgt.x) < 18;
+      if (sameCol && span === 1) {
+        // Adjacent vertical pair: crisp straight line between bottom of upper caption & top of lower circle
+        const upper = src.y < tgt.y ? src : tgt;
+        const lower = src.y < tgt.y ? tgt : src;
+        const startY = upper.y + TEAM_RADIUS + 18;
+        const endY = lower.y - TEAM_RADIUS - 2;
+        if (endY > startY + 4) {
+          paths.set(edge.id, `M ${upper.x.toFixed(1)} ${startY.toFixed(1)} L ${lower.x.toFixed(1)} ${endY.toFixed(1)}`);
+        } else {
+          paths.set(edge.id, `M ${upper.x.toFixed(1)} ${(upper.y + TEAM_RADIUS).toFixed(1)} L ${lower.x.toFixed(1)} ${(lower.y - TEAM_RADIUS).toFixed(1)}`);
+        }
+      } else if (sameCol && span >= 2) {
+        // Non-adjacent vertical pair: bow cleanly outside the vertical column so it never slices intermediate circles
+        const upper = src.y < tgt.y ? src : tgt;
+        const lower = src.y < tgt.y ? tgt : src;
+        const dir = ((edge.sourceSlot ?? 0) + (edge.targetSlot ?? 0)) % 2 === 0 ? 1 : -1;
+        const bow = 46 + (span - 2) * 18 + ((edge.sourceSlot ?? 0) % 2) * 10;
+        const sx = upper.x + dir * (TEAM_RADIUS * 0.88);
+        const sy = upper.y + 10;
+        const tx = lower.x + dir * (TEAM_RADIUS * 0.88);
+        const ty = lower.y - 10;
+        const cx = upper.x + dir * (TEAM_RADIUS + bow);
+        const cy = (sy + ty) / 2;
+        paths.set(edge.id, `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+      } else {
+        paths.set(edge.id, curvedEdgePath(src, tgt, 'team'));
+      }
+      continue;
+    }
+
+    // Left / right side edges with perimeter port fanning & distinct curve lanes
+    const goesLeft = tgt.x < src.x;
+    const sPort = slotIndex(goesLeft ? sourceLeft : sourceRight, edge.source, edge.id);
+    const tPort = slotIndex(targetIncoming, edge.target, edge.id);
+
+    const sAngle = fanAngle(sPort.idx, sPort.total, 36);
+    const tAngle = fanAngle(tPort.idx, tPort.total, 34);
+    const dir = goesLeft ? -1 : 1;
+
+    const sx = src.x + dir * Math.cos(sAngle) * TEAM_RADIUS;
+    const sy = src.y + Math.sin(sAngle) * TEAM_RADIUS;
+    const tx = tgt.x - dir * Math.cos(tAngle) * SIDE_RADIUS;
+    const ty = tgt.y + Math.sin(tAngle) * SIDE_RADIUS;
+
+    const dx = tx - sx;
+    // Slight lane shift by port index keeps parallel edges cleanly separated along their curves
+    const laneBias = (sPort.idx - (sPort.total - 1) / 2) * 0.03;
+    const c1Frac = Math.max(0.24, Math.min(0.52, 0.36 + laneBias));
+    const c2Frac = Math.max(0.24, Math.min(0.52, 0.36 - laneBias));
+    const c1x = sx + dx * c1Frac;
+    const c2x = tx - dx * c2Frac;
+
+    paths.set(edge.id, `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${sy.toFixed(1)}, ${c2x.toFixed(1)} ${ty.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+  }
+
+  return paths;
+}
+
 export function curvedEdgePath(source, target, kind) {
   const dx = target.x - source.x;
   const dy = target.y - source.y;
@@ -402,14 +465,12 @@ export function curvedEdgePath(source, target, kind) {
     const mx = (source.x + target.x) / 2;
     const my = (source.y + target.y) / 2;
     const dist = Math.hypot(dx, dy) || 1;
-    // Slight arc so parallel team chords never stack on top of each other
-    const bend = Math.min(26, dist * 0.12);
+    const bend = Math.min(34, dist * 0.16);
     const nx = -dy / dist;
     const ny = dx / dist;
     return `M ${source.x.toFixed(1)} ${source.y.toFixed(1)} Q ${(mx + nx * bend).toFixed(1)} ${(my + ny * bend).toFixed(1)} ${target.x.toFixed(1)} ${target.y.toFixed(1)}`;
   }
-  // Smooth S-curve cubic Bézier between center team and left/right zones
-  const c1x = source.x + dx * 0.42;
-  const c2x = target.x - dx * 0.36;
+  const c1x = source.x + dx * 0.38;
+  const c2x = target.x - dx * 0.38;
   return `M ${source.x.toFixed(1)} ${source.y.toFixed(1)} C ${c1x.toFixed(1)} ${source.y.toFixed(1)}, ${c2x.toFixed(1)} ${target.y.toFixed(1)}, ${target.x.toFixed(1)} ${target.y.toFixed(1)}`;
 }

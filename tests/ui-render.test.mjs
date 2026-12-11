@@ -26,14 +26,16 @@ test('renders color-coded type badges and handles nothing tera entries', () => {
   assert.ok(html.includes('无太晶'));
 });
 
-test('renders clickable pokemon links for teammates and Checks & Counters', () => {
+test('renders clickable pokemon links with circular avatars for teammates and 劣势对手', () => {
   const teammates = renderRows([{ name: 'Gholdengo', zh: '赛富豪', share: 0.31 }], { kind: 'pokemon' });
   assert.ok(teammates.includes('data-pokemon-id="gholdengo"'));
+  assert.ok(teammates.includes('poke-avatar'));
 
   const counters = renderCounters([
     { name: 'Gholdengo', zh: '赛富豪', encounters: 120.5, probability: 0.62, deviation: 0.03 }
   ]);
   assert.ok(counters.includes('data-pokemon-id="gholdengo"'));
+  assert.ok(counters.includes('poke-avatar'));
   assert.ok(counters.includes('62.00%'));
   assert.ok(counters.includes('±3.00%'));
   assert.ok(counters.includes('n=120.5'));

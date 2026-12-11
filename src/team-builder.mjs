@@ -1,11 +1,10 @@
 import { search } from './search.mjs';
 import {
   MAX_TEAM_SIZE,
-  TEAMMATE_LIMIT,
   avatarMonogram,
   avatarPalette,
   buildTeamGraph,
-  curvedEdgePath,
+  computeEdgePaths,
   spriteUrls
 } from './team-graph.mjs';
 
@@ -157,13 +156,13 @@ export function createTeamBuilder({
       const mates = node.connectedTeamIds
         .map(tid => lookup.get(tid)?.zh || lookup.get(tid)?.en || tid)
         .join('、');
-      const dualNote = node.isDualThreat ? ' · 同时克制部分已选队员' : '';
+      const dualNote = node.isDualThreat ? ' · 同时是部分队员的劣势对手' : '';
       return `<strong>${escape(name)}</strong> · 推荐队友（联动：${escape(mates)}，最高搭配 ${percent(node.maxShare)}）${dualNote} · ${teamIds.length >= MAX_TEAM_SIZE ? '队伍已满 6 只' : '点击头像加入队伍'}`;
     }
     const targets = node.connectedTeamIds
       .map(tid => lookup.get(tid)?.zh || lookup.get(tid)?.en || tid)
       .join('、');
-    return `<strong>${escape(name)}</strong> · 克制关系（威胁：${escape(targets)}，最高遭遇比例 ${percent(node.maxProbability)}） · ${teamIds.length >= MAX_TEAM_SIZE ? '队伍已满 6 只' : '点击头像加入队伍'}`;
+    return `<strong>${escape(name)}</strong> · 劣势对手（针对：${escape(targets)}，最高遭遇比例 ${percent(node.maxProbability)}） · ${teamIds.length >= MAX_TEAM_SIZE ? '队伍已满 6 只' : '点击头像加入队伍'}`;
   }
 
   function renderInspector(inspectorEl, node, lookup) {
@@ -177,10 +176,10 @@ export function createTeamBuilder({
 
   function buildEdgeElements(svg, graph) {
     svg.replaceChildren();
-    const nodeById = new Map(graph.nodes.map(node => [node.id, node]));
     const edgePaths = new Map();
+    const computed = computeEdgePaths(graph);
 
-    // Render counters & teammates first, solid team edges on top for visual clarity
+    // Render 劣势对手 & teammates first, solid team edges on top for visual clarity
     const ordered = [
       ...graph.edges.filter(edge => edge.kind === 'counter'),
       ...graph.edges.filter(edge => edge.kind === 'teammate'),
@@ -188,18 +187,17 @@ export function createTeamBuilder({
     ];
 
     for (const edge of ordered) {
-      const src = nodeById.get(edge.source);
-      const tgt = nodeById.get(edge.target);
-      if (!src || !tgt) continue;
+      const d = computed.get(edge.id);
+      if (!d) continue;
       const path = document.createElementNS(SVG_NS, 'path');
-      path.setAttribute('d', curvedEdgePath(src, tgt, edge.kind));
+      path.setAttribute('d', d);
       path.setAttribute('class', `tb-edge tb-edge-${edge.kind}`);
       path.dataset.source = edge.source;
       path.dataset.target = edge.target;
       path.dataset.kind = edge.kind;
       const strokeWidth = edge.kind === 'team'
-        ? (2.4 + Math.min(2.2, (edge.weight || 0) * 4))
-        : (1.6 + Math.min(2.0, (edge.weight || 0) * 3));
+        ? (2.2 + Math.min(1.8, (edge.weight || 0) * 3.5))
+        : (1.5 + Math.min(1.6, (edge.weight || 0) * 2.6));
       path.style.strokeWidth = `${strokeWidth.toFixed(2)}px`;
       svg.appendChild(path);
       edgePaths.set(edge.id, { path, edge });
@@ -207,14 +205,11 @@ export function createTeamBuilder({
     return edgePaths;
   }
 
-  function updateEdgesForNode(nodeId, graph, edgePaths) {
-    const nodeById = new Map(graph.nodes.map(node => [node.id, node]));
-    for (const { path, edge } of edgePaths.values()) {
-      if (edge.source === nodeId || edge.target === nodeId) {
-        const src = nodeById.get(edge.source);
-        const tgt = nodeById.get(edge.target);
-        if (src && tgt) path.setAttribute('d', curvedEdgePath(src, tgt, edge.kind));
-      }
+  function refreshAllEdges(graph, edgePaths) {
+    const computed = computeEdgePaths(graph);
+    for (const [id, { path }] of edgePaths.entries()) {
+      const d = computed.get(id);
+      if (d) path.setAttribute('d', d);
     }
   }
 
@@ -308,8 +303,8 @@ export function createTeamBuilder({
       teamIds,
       detailsById,
       pokemonLookup: lookup,
-      width: 1120,
-      height: 620
+      width: 1140,
+      height: 640
     });
 
     // Preserve user's manually dragged positions where still present
@@ -451,12 +446,12 @@ export function createTeamBuilder({
     stage.className = 'tb-stage';
     stage.style.aspectRatio = `${graph.width} / ${graph.height}`;
 
-    // Background zone guides (Left: Teammates, Center: Team, Right: Counters)
+    // Background zone guides (Left: Teammates, Center: Team, Right: 劣势对手)
     stage.innerHTML = `
       <div class="tb-zone tb-zone-left" aria-hidden="true">
         <div class="tb-zone-head">
           <span class="tb-zone-title">推荐队友</span>
-          <span class="tb-zone-sub">每只 Top ${TEAMMATE_LIMIT} 扣除队内已有 · ${graph.teammateNodes.length} 只</span>
+          <span class="tb-zone-sub">${graph.teammateNodes.length} 只</span>
         </div>
       </div>
       <div class="tb-zone tb-zone-center" aria-hidden="true">
@@ -467,8 +462,8 @@ export function createTeamBuilder({
       </div>
       <div class="tb-zone tb-zone-right" aria-hidden="true">
         <div class="tb-zone-head">
-          <span class="tb-zone-title">克制 / Counters</span>
-          <span class="tb-zone-sub">潜在威胁 · ${graph.counterNodes.length} 只</span>
+          <span class="tb-zone-title">劣势对手</span>
+          <span class="tb-zone-sub">${graph.counterNodes.length} 只</span>
         </div>
       </div>
     `;
@@ -492,7 +487,7 @@ export function createTeamBuilder({
       <div class="tb-legend" aria-label="连线图例">
         <span class="tb-legend-item"><svg width="30" height="10" viewBox="0 0 30 10"><line x1="1" y1="5" x2="29" y2="5" class="tb-edge tb-edge-team" style="stroke-width:2.6px"/></svg>已选队伍（实线）</span>
         <span class="tb-legend-item"><svg width="30" height="10" viewBox="0 0 30 10"><line x1="1" y1="5" x2="29" y2="5" class="tb-edge tb-edge-teammate" style="stroke-width:2.2px"/></svg>常见队友（虚线）</span>
-        <span class="tb-legend-item"><svg width="34" height="10" viewBox="0 0 34 10"><line x1="1" y1="5" x2="33" y2="5" class="tb-edge tb-edge-counter" style="stroke-width:2.2px"/></svg>克制关系（点划线）</span>
+        <span class="tb-legend-item"><svg width="34" height="10" viewBox="0 0 34 10"><line x1="1" y1="5" x2="33" y2="5" class="tb-edge tb-edge-counter" style="stroke-width:2.2px"/></svg>劣势对手（点划线）</span>
       </div>
       <div class="tb-inspector" aria-live="polite"></div>
     `;
@@ -505,7 +500,7 @@ export function createTeamBuilder({
       starter.className = 'tb-starter';
       starter.innerHTML = `
         <h3>选择一只核心宝可梦开始互动配队</h3>
-        <p>选中后自动展开 <strong>左：推荐队友（虚线）</strong>、<strong>中：已选队伍（实线）</strong>、<strong>右：克制威胁（点划线）</strong> 关系图谱</p>
+        <p>左：<strong>推荐队友</strong>（虚线） · 中：<strong>已选队伍</strong>（实线） · 右：<strong>劣势对手</strong>（点划线）</p>
         <div class="tb-starter-grid"></div>
       `;
       const grid = starter.querySelector('.tb-starter-grid');
@@ -550,7 +545,7 @@ export function createTeamBuilder({
           'aria-label',
           isTeam
             ? `${node.zh || node.en}（已选队员，点击移出队伍）`
-            : `${node.zh || node.en}（${node.role === 'teammate' ? '推荐队友' : '克制宝可梦'}，${isFull ? '队伍已满' : '点击加入队伍'}）`
+            : `${node.zh || node.en}（${node.role === 'teammate' ? '推荐队友' : '劣势对手'}，${isFull ? '队伍已满' : '点击加入队伍'}）`
         );
 
         const avatar = document.createElement('span');
@@ -575,7 +570,7 @@ export function createTeamBuilder({
           const pill = document.createElement('span');
           pill.className = `tb-node-badge ${node.role === 'teammate' ? 'tb-badge-synergy' : 'tb-badge-threat'}`;
           pill.textContent = `×${node.degree}`;
-          pill.title = node.role === 'teammate' ? `与 ${node.degree} 位队员共同推荐` : `同时克制 ${node.degree} 位队员`;
+          pill.title = node.role === 'teammate' ? `与 ${node.degree} 位队员共同推荐` : `与 ${node.degree} 位队员构成劣势对位`;
           avatar.appendChild(pill);
         }
         btn.appendChild(avatar);
@@ -642,7 +637,7 @@ export function createTeamBuilder({
           node.y = Math.max(54, Math.min(graph.height - 54, pointerState.origY + dyPx * scaleY));
           btn.style.left = `${(node.x / graph.width) * 100}%`;
           btn.style.top = `${(node.y / graph.height) * 100}%`;
-          updateEdgesForNode(node.id, graph, edgePaths);
+          refreshAllEdges(graph, edgePaths);
         });
 
         const finishDrag = event => {
@@ -676,7 +671,7 @@ export function createTeamBuilder({
       if (!graph.teammateNodes.length && !graph.counterNodes.length) {
         const hint = document.createElement('div');
         hint.className = 'tb-nodata-banner';
-        hint.textContent = '当前所选宝可梦在此快照中暂无队友或克制统计，请尝试切换其他分级或添加其他宝可梦。';
+        hint.textContent = '当前所选宝可梦在此快照中暂无队友或劣势对手统计，请尝试切换其他分级或添加其他宝可梦。';
         stage.appendChild(hint);
       }
     }

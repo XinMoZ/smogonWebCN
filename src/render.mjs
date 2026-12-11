@@ -1,4 +1,5 @@
 import { toId } from './search.mjs';
+import { renderAvatarHtml } from './avatar.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;',
@@ -106,8 +107,11 @@ export const renderRows = (rows, { legacySpreads = false, kind } = {}) => expand
   let content = label;
   if (entry && ['move', 'item', 'ability'].includes(entry.kind)) {
     content = `<button type="button" class="term-link" data-term-kind="${entry.kind}" data-term-id="${escape(entry.id)}" title="查看效果说明">${label}</button>`;
-  } else if (kind === 'pokemon' && entry?.id) {
-    content = `<button type="button" class="term-link" data-pokemon-id="${escape(entry.id)}" title="查看该宝可梦环境统计">${label}</button>`;
+  } else if (kind === 'pokemon') {
+    const avatar = renderAvatarHtml({ id: entry?.id || id, en: name, zh }, 'poke-avatar-xs');
+    content = entry?.id
+      ? `<button type="button" class="term-link term-link-poke" data-pokemon-id="${escape(entry.id)}" title="查看该宝可梦环境统计">${avatar}<span>${label}</span></button>`
+      : `<span class="term-link-poke">${avatar}<span>${label}</span></span>`;
   }
 
   const mismatchBadge = mismatch
@@ -123,9 +127,10 @@ export const renderCounters = rows => expand(rows, row => {
   const en = entry?.en || row.name;
   const zh = row.zh || entry?.zh;
   const label = `${escape(zh || en)}${zh ? ` <small>${escape(en)}</small>` : ''}`;
+  const avatar = renderAvatarHtml({ id: entry?.id || id, en, zh }, 'poke-avatar-xs');
   const nameHtml = entry?.id
-    ? `<button type="button" class="term-link" data-pokemon-id="${escape(entry.id)}" title="查看该宝可梦环境统计">${label}</button>`
-    : `<span>${label}</span>`;
+    ? `<button type="button" class="term-link term-link-poke" data-pokemon-id="${escape(entry.id)}" title="查看该宝可梦环境统计">${avatar}<span>${label}</span></button>`
+    : `<span class="term-link-poke">${avatar}<span>${label}</span></span>`;
   const probWidth = Math.max(0, Math.min(100, (row.probability || 0) * 100));
   return `<div class="counter-row"><div class="counter-top"><span class="stat-label">${nameHtml}</span><span class="counter-prob" title="遭遇结果比例">${percent(row.probability)}</span></div><div class="counter-meta"><div class="counter-bar-track"><span class="counter-bar" style="width:${probWidth}%"></span></div><span class="counter-sub"><span title="标准差">±${percent(row.deviation)}</span><span title="加权遭遇次数">n=${row.encounters.toFixed(1)}</span></span></div></div>`;
 });

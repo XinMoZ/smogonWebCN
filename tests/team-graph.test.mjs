@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  MAX_SIDE_NODES,
   MAX_TEAM_SIZE,
   buildTeamGraph,
-  curvedEdgePath,
+  computeEdgePaths,
   spriteSlug,
   spriteUrls
 } from '../src/team-graph.mjs';
@@ -16,8 +17,19 @@ const lookup = new Map([
   ['gliscor', { id: 'gliscor', en: 'Gliscor', zh: '天蝎王', usage: 0.25 }],
   ['slowkinggalar', { id: 'slowkinggalar', en: 'Slowking-Galar', zh: '呆呆王（伽勒尔）', usage: 0.22 }],
   ['kingambit', { id: 'kingambit', en: 'Kingambit', zh: '仆刀将军', usage: 0.21 }],
+  ['clefable', { id: 'clefable', en: 'Clefable', zh: '皮可西', usage: 0.20 }],
+  ['primarina', { id: 'primarina', en: 'Primarina', zh: '西狮海壬', usage: 0.19 }],
+  ['zamazenta', { id: 'zamazenta', en: 'Zamazenta', zh: '藏玛然特', usage: 0.18 }],
   ['heatran', { id: 'heatran', en: 'Heatran', zh: '席多蓝恩', usage: 0.19 }],
-  ['zapdos', { id: 'zapdos', en: 'Zapdos', zh: '闪电鸟', usage: 0.18 }]
+  ['zapdos', { id: 'zapdos', en: 'Zapdos', zh: '闪电鸟', usage: 0.18 }],
+  ['volcarona', { id: 'volcarona', en: 'Volcarona', zh: '火神蛾', usage: 0.17 }],
+  ['cinderace', { id: 'cinderace', en: 'Cinderace', zh: '闪焰王牌', usage: 0.16 }],
+  ['rotomwash', { id: 'rotomwash', en: 'Rotom-Wash', zh: '洛托姆（清洗）', usage: 0.15 }],
+  ['moltres', { id: 'moltres', en: 'Moltres', zh: '火焰鸟', usage: 0.14 }],
+  ['ceruledge', { id: 'ceruledge', en: 'Ceruledge', zh: '苍炎刃鬼', usage: 0.13 }],
+  ['ragingbolt', { id: 'ragingbolt', en: 'Raging Bolt', zh: '猛雷鼓', usage: 0.12 }],
+  ['ironmoth', { id: 'ironmoth', en: 'Iron Moth', zh: '铁毒蛾', usage: 0.11 }],
+  ['darkrai', { id: 'darkrai', en: 'Darkrai', zh: '达克莱伊', usage: 0.10 }]
 ]);
 
 const details = new Map([
@@ -28,11 +40,22 @@ const details = new Map([
       { name: 'Dragapult', share: 0.28 },
       { name: 'Gliscor', share: 0.24 },
       { name: 'Slowking-Galar', share: 0.20 },
-      { name: 'Kingambit', share: 0.15 } // 6th teammate: must not be backfilled
+      { name: 'Kingambit', share: 0.18 },
+      { name: 'Clefable', share: 0.16 },
+      { name: 'Primarina', share: 0.14 },
+      { name: 'Zamazenta', share: 0.12 } // 9th teammate: capped at 8 total
     ],
     counters: [
       { name: 'Heatran', probability: 0.72, deviation: 0.04, encounters: 80 },
-      { name: 'Zapdos', probability: 0.65, deviation: 0.05, encounters: 60 }
+      { name: 'Zapdos', probability: 0.65, deviation: 0.05, encounters: 60 },
+      { name: 'Volcarona', probability: 0.64, deviation: 0.04, encounters: 55 },
+      { name: 'Cinderace', probability: 0.63, deviation: 0.04, encounters: 52 },
+      { name: 'Rotom-Wash', probability: 0.62, deviation: 0.04, encounters: 50 },
+      { name: 'Moltres', probability: 0.61, deviation: 0.04, encounters: 48 },
+      { name: 'Ceruledge', probability: 0.60, deviation: 0.04, encounters: 46 },
+      { name: 'Raging Bolt', probability: 0.59, deviation: 0.04, encounters: 44 },
+      { name: 'Iron Moth', probability: 0.58, deviation: 0.04, encounters: 42 },
+      { name: 'Darkrai', probability: 0.57, deviation: 0.04, encounters: 40 }
     ]
   }],
   ['gholdengo', {
@@ -45,10 +68,20 @@ const details = new Map([
       { name: 'Gliscor', probability: 0.68, deviation: 0.03, encounters: 95 },
       { name: 'Heatran', probability: 0.61, deviation: 0.04, encounters: 70 }
     ]
+  }],
+  ['greattusk', {
+    teammates: [
+      { name: 'Corviknight', share: 0.30 },
+      { name: 'Gholdengo', share: 0.29 },
+      { name: 'Dragapult', share: 0.22 }
+    ],
+    counters: [
+      { name: 'Moltres', probability: 0.67, deviation: 0.04, encounters: 66 }
+    ]
   }]
 ]);
 
-test('single selected pokemon shows top 5 teammates on left and counters on right', () => {
+test('caps teammates and 劣势对手 at 8 total each without a per-member 5 cap', () => {
   const graph = buildTeamGraph({
     teamIds: ['corviknight'],
     detailsById: details,
@@ -56,59 +89,59 @@ test('single selected pokemon shows top 5 teammates on left and counters on righ
   });
 
   assert.equal(graph.teamNodes.length, 1);
-  assert.equal(graph.teammateNodes.length, 5);
-  assert.ok(!graph.teammateNodes.some(n => n.id === 'kingambit'), '6th teammate should not be included');
-  assert.equal(graph.counterNodes.length, 2);
+  assert.equal(graph.teammateNodes.length, MAX_SIDE_NODES);
+  assert.equal(graph.counterNodes.length, MAX_SIDE_NODES);
+  assert.ok(graph.teammateNodes.some(n => n.id === 'kingambit'), '6th teammate is included up to 8');
+  assert.ok(!graph.teammateNodes.some(n => n.id === 'zamazenta'), '9th teammate is capped out');
 
   const centerX = graph.teamNodes[0].x;
   assert.ok(graph.teammateNodes.every(n => n.x < centerX), 'teammates sit in left zone');
-  assert.ok(graph.counterNodes.every(n => n.x > centerX), 'counters sit in right zone');
-  assert.equal(graph.edges.filter(e => e.kind === 'team').length, 0);
-  assert.equal(graph.edges.filter(e => e.kind === 'teammate').length, 5);
-  assert.equal(graph.edges.filter(e => e.kind === 'counter').length, 2);
+  assert.ok(graph.counterNodes.every(n => n.x > centerX), '劣势对手 sit in right zone');
 });
 
-test('adding a teammate subtracts it from top 5 without backfilling and deduplicates dual-role nodes', () => {
+test('selected team aligns in one vertical column and backfills teammates cleanly up to 8', () => {
   const graph = buildTeamGraph({
-    teamIds: ['corviknight', 'gholdengo'],
+    teamIds: ['corviknight', 'gholdengo', 'greattusk'],
     detailsById: details,
     pokemonLookup: lookup
   });
 
-  // Solid edge between Corviknight and Gholdengo
-  const teamEdges = graph.edges.filter(e => e.kind === 'team');
-  assert.equal(teamEdges.length, 1);
-  assert.equal(teamEdges[0].weight, 0.40);
+  // Vertical column invariant
+  assert.equal(graph.teamNodes.length, 3);
+  assert.equal(graph.teamNodes[0].x, graph.teamNodes[1].x);
+  assert.equal(graph.teamNodes[1].x, graph.teamNodes[2].x);
+  assert.ok(graph.teamNodes[0].y < graph.teamNodes[1].y && graph.teamNodes[1].y < graph.teamNodes[2].y);
 
-  // Corviknight's top 5 minus Gholdengo = 4 (Great Tusk, Dragapult, Gliscor, Slowking-Galar)
-  // Gholdengo's top 5 minus Corviknight = 2 (Great Tusk, Kingambit) -> total 5 unique teammates
-  assert.equal(graph.teammateNodes.length, 5);
-  const tusk = graph.teammateNodes.find(n => n.id === 'greattusk');
-  assert.equal(tusk.degree, 2, 'shared teammate should record degree 2');
+  // Adding Gholdengo & Great Tusk removes them from teammates and allows Zamazenta to backfill
+  assert.ok(!graph.teammateNodes.some(n => n.id === 'gholdengo' || n.id === 'greattusk'));
+  assert.ok(graph.teammateNodes.some(n => n.id === 'zamazenta'), 'teammates backfill without deduction cap');
+  assert.ok(graph.teammateNodes.length <= MAX_SIDE_NODES);
+  assert.ok(graph.counterNodes.length <= MAX_SIDE_NODES);
 
-  // Gliscor is a teammate of Corviknight AND a counter to Gholdengo: must appear once (no duplicate node)
+  // Gliscor stays deduplicated on the left without orange counter lines stacking over left dashed lines
   const gliscorNodes = graph.nodes.filter(n => n.id === 'gliscor');
   assert.equal(gliscorNodes.length, 1);
   assert.equal(gliscorNodes[0].role, 'teammate');
-  assert.equal(gliscorNodes[0].isDualThreat, true);
-  assert.ok(graph.edges.some(e => e.kind === 'counter' && e.source === 'gholdengo' && e.target === 'gliscor'));
+  assert.ok(!graph.edges.some(e => e.kind === 'counter' && e.target === 'gliscor'));
 
-  // Heatran counters both team members
-  const heatran = graph.counterNodes.find(n => n.id === 'heatran');
-  assert.equal(heatran.degree, 2);
+  // Port-fanned & outer-arc edge routing
+  const paths = computeEdgePaths(graph);
+  const adjTeamPath = paths.get('team:corviknight-gholdengo');
+  const skipTeamPath = paths.get('team:corviknight-greattusk');
+  const matePath = paths.get('mate:corviknight->dragapult');
+  assert.ok(adjTeamPath.includes(' L '), 'adjacent vertical team edge is a straight segment');
+  assert.ok(skipTeamPath.includes(' Q '), 'non-adjacent vertical team edge bows cleanly around intermediate node');
+  assert.ok(matePath.includes(' C '), 'side edge uses smooth port-fanned cubic curve');
 });
 
-test('caps team size at 6 and builds valid SVG curve paths', () => {
+test('caps team size at 6 in a vertical column', () => {
   const graph = buildTeamGraph({
     teamIds: ['corviknight', 'gholdengo', 'greattusk', 'dragapult', 'gliscor', 'slowkinggalar', 'kingambit'],
     detailsById: details,
     pokemonLookup: lookup
   });
   assert.equal(graph.teamNodes.length, MAX_TEAM_SIZE);
-  const pathTeam = curvedEdgePath(graph.teamNodes[0], graph.teamNodes[1], 'team');
-  const pathMate = curvedEdgePath(graph.teamNodes[0], { x: 200, y: 300 }, 'teammate');
-  assert.ok(pathTeam.startsWith('M ') && pathTeam.includes(' Q '));
-  assert.ok(pathMate.startsWith('M ') && pathMate.includes(' C '));
+  assert.ok(graph.teamNodes.every(n => n.x === graph.teamNodes[0].x));
 });
 
 test('sprite slugs handle forms, spaces, and hyphenated species accurately', () => {
