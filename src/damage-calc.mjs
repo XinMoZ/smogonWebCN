@@ -225,8 +225,17 @@ export function createDamageCalcTool({
       return;
     }
 
-    // Update live computed stats inside both side tables
-    for (const [sideKey, stats] of [['attacker', active.attackerStats], ['defender', active.defenderStats]]) {
+    // Update live computed stats and EV totals inside both side tables
+    for (const [sideKey, sideObj, stats] of [
+      ['attacker', attacker, active.attackerStats],
+      ['defender', defender, active.defenderStats]
+    ]) {
+      const evSum = STATS_META.reduce((s, { key }) => s + (Number(sideObj.evs[key]) || 0), 0);
+      const evEl = shell.querySelector(`[data-dc-evsum="${sideKey}"]`);
+      if (evEl) {
+        evEl.textContent = `${evSum}/510`;
+        evEl.classList.toggle('is-over', evSum > 510);
+      }
       if (!stats) continue;
       for (const { key } of STATS_META) {
         const el = shell.querySelector(`[data-dc-stat="${sideKey}:${key}"]`);
@@ -240,37 +249,40 @@ export function createDamageCalcTool({
     const moveZh = zhShort(maps.moves, active.moveName);
 
     detailEl.innerHTML = `
-      <div class="dc-result-hero">
-        <div class="dc-result-main">
+      <div class="dc-result-compact">
+        <div class="dc-result-left">
           <div class="dc-result-title">
             <span class="type-badge type-${String(active.moveType).toLowerCase()}">${escape(TYPES_ZH[active.moveType] || active.moveType)}</span>
             <strong>${escape(atkName)} → ${escape(moveZh)} → ${escape(defName)}</strong>
-            <span class="meta-badge">${escape(CAT_ZH[active.moveCategory] || active.moveCategory)}${active.moveBp ? ` · 威力 ${active.moveBp}` : ''}</span>
+            <span class="meta-badge">${escape(CAT_ZH[active.moveCategory] || active.moveCategory)}${active.moveBp ? ` ${active.moveBp}` : ''}</span>
           </div>
           <div class="dc-result-numbers">
             <strong class="dc-ko-headline">${escape(active.koZh)}</strong>
-            <span class="dc-dmg-range">${active.min} – ${active.max} / ${active.maxHp} HP（${active.minPct.toFixed(1)}% – ${active.maxPct.toFixed(1)}%）</span>
+            <span class="dc-dmg-range">${active.min}–${active.max} / ${active.maxHp} HP（${active.minPct.toFixed(1)}%–${active.maxPct.toFixed(1)}%）</span>
           </div>
         </div>
-        <button type="button" class="tb-btn" data-dc-copy-desc>复制公式</button>
+        <div class="dc-result-right">
+          <div class="dc-hp-visual" aria-label="防守方剩余血量范围">
+            <div class="dc-hp-labels">
+              <span>剩余 HP</span>
+              <strong>${active.remainMinPct.toFixed(1)}%–${active.remainMaxPct.toFixed(1)}%</strong>
+            </div>
+            <div class="dc-hp-track">
+              <span class="dc-hp-max ${hpBarClass}" style="width:${active.remainMaxPct.toFixed(1)}%"></span>
+              <span class="dc-hp-min ${hpBarClass}" style="width:${active.remainMinPct.toFixed(1)}%"></span>
+            </div>
+          </div>
+          <button type="button" class="tb-btn" data-dc-copy-desc>复制公式</button>
+        </div>
       </div>
 
-      <div class="dc-hp-visual" aria-label="防守方剩余血量范围">
-        <div class="dc-hp-labels">
-          <span>防守方剩余 HP 预估</span>
-          <strong>${active.remainMinPct.toFixed(1)}% – ${active.remainMaxPct.toFixed(1)}%</strong>
-        </div>
-        <div class="dc-hp-track">
-          <span class="dc-hp-max ${hpBarClass}" style="width:${active.remainMaxPct.toFixed(1)}%"></span>
-          <span class="dc-hp-min ${hpBarClass}" style="width:${active.remainMinPct.toFixed(1)}%"></span>
-        </div>
+      <div class="dc-formula-bar">
+        <code>${escape(active.fullDesc)}</code>
+        <details class="dc-rolls-details">
+          <summary>16 档乱数</summary>
+          <p class="dc-rolls-list">${active.rolls.join(', ')}</p>
+        </details>
       </div>
-
-      <p class="dc-desc-line"><code>${escape(active.fullDesc)}</code></p>
-      <details class="dc-rolls-details">
-        <summary>查看 ${active.rolls.length} 档乱数伤害明细</summary>
-        <p class="dc-rolls-list">${active.rolls.join(', ')}</p>
-      </details>
     `;
 
     const copyBtn = detailEl.querySelector('[data-dc-copy-desc]');
@@ -342,8 +354,11 @@ export function createDamageCalcTool({
 
     card.innerHTML = `
       <div class="dc-side-head">
-        <h3>${title}</h3>
-        <button type="button" class="tb-btn" data-dc-load-preset title="读取当前快照中该宝可梦的最热门配置">载入热门配置</button>
+        <div class="dc-head-title">
+          <h3>${title}</h3>
+          <div class="dc-mon-types">${typeBadges}</div>
+        </div>
+        <button type="button" class="tb-btn dc-preset-btn" data-dc-load-preset title="读取当前快照中该宝可梦的最热门配置">热门配置</button>
       </div>
 
       <div class="dc-mon-bar">
@@ -353,13 +368,8 @@ export function createDamageCalcTool({
           <div class="tb-picker-dropdown" hidden></div>
         </div>
       </div>
-      <div class="dc-mon-types">${typeBadges}</div>
 
       <div class="dc-props-grid">
-        <label class="control-field">
-          <span>等级</span>
-          <input type="number" class="dc-input" data-prop="level" min="1" max="100" value="${side.level}">
-        </label>
         <label class="control-field">
           <span>性格</span>
           <select class="dc-select" data-prop="nature">
@@ -373,33 +383,37 @@ export function createDamageCalcTool({
         </div>
         <div class="calc-picker control-field" data-picker="item">
           <span>道具</span>
-          <input type="search" class="calc-picker-input" value="${escape(zhLabel(maps.items, side.item))}" placeholder="无道具（可搜索）" autocomplete="off">
+          <input type="search" class="calc-picker-input" value="${escape(zhLabel(maps.items, side.item))}" placeholder="无道具" autocomplete="off">
           <div class="tb-picker-dropdown" hidden></div>
         </div>
         <label class="control-field">
-          <span>太晶属性</span>
+          <span>太晶</span>
           <div class="dc-tera-row">
             <select class="dc-select" data-prop="teraType">
               ${Object.entries(TYPES_ZH).map(([en, zh]) => `<option value="${en}"${en === side.teraType ? ' selected' : ''}>${zh}</option>`).join('')}
             </select>
-            <label class="calc-chip dc-tera-toggle"><input type="checkbox" data-prop="isTera"${side.isTera ? ' checked' : ''}><span>太晶化</span></label>
+            <label class="calc-chip dc-tera-toggle"><input type="checkbox" data-prop="isTera"${side.isTera ? ' checked' : ''}><span>开启</span></label>
           </div>
         </label>
         <label class="control-field">
-          <span>异常状态</span>
+          <span>状态</span>
           <select class="dc-select" data-prop="status">
             ${STATUS_OPTIONS.map(s => `<option value="${s.value}"${s.value === side.status ? ' selected' : ''}>${s.label}</option>`).join('')}
           </select>
+        </label>
+        <label class="control-field">
+          <span>等级</span>
+          <input type="number" class="dc-input" data-prop="level" min="1" max="100" value="${side.level}">
         </label>
       </div>
 
       ${sideKey === 'attacker' ? `
       <div class="dc-moves-block">
-        <span class="dc-sub-label">攻击方招式（4 槽同时计算）</span>
+        <span class="dc-sub-label">招式（4 槽同时计算）</span>
         <div class="dc-moves-inputs">
           ${side.moves.map((mv, idx) => `
             <div class="calc-picker" data-picker="move-${idx}">
-              <input type="search" class="calc-picker-input" value="${escape(zhLabel(maps.moves, mv))}" placeholder="招式 ${idx + 1}（中文 / English / 拼音）" autocomplete="off">
+              <input type="search" class="calc-picker-input" value="${escape(zhLabel(maps.moves, mv))}" placeholder="招式 ${idx + 1}" autocomplete="off">
               <div class="tb-picker-dropdown" hidden></div>
             </div>
           `).join('')}
@@ -408,12 +422,12 @@ export function createDamageCalcTool({
 
       <table class="dc-stats-table" aria-label="六项能力值">
         <thead>
-          <tr><th>能力</th><th>种族</th><th>EV</th><th>IV</th><th>等级</th><th>实数</th></tr>
+          <tr><th>能力</th><th>种族</th><th>EV <small class="dc-evsum" data-dc-evsum="${sideKey}">0/510</small></th><th>IV</th><th>等级</th><th>实数</th></tr>
         </thead>
         <tbody>
           ${STATS_META.map(({ key, label }) => `
             <tr>
-              <td><strong>${label}</strong></td>
+              <td><button type="button" class="dc-stat-toggle" data-ev-quick="${key}" title="点击快速切换 0 / 252 EV">${label}</button></td>
               <td class="dc-num-cell">${sp?.baseStats?.[key] ?? '—'}</td>
               <td><input type="number" class="dc-mini-num" data-ev="${key}" min="0" max="252" step="4" value="${side.evs[key] ?? 0}"></td>
               <td><input type="number" class="dc-mini-num" data-iv="${key}" min="0" max="31" value="${side.ivs[key] ?? 31}"></td>
@@ -535,6 +549,17 @@ export function createDamageCalcTool({
       });
     });
 
+    card.querySelectorAll('[data-ev-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.evQuick;
+        const next = (Number(side.evs[key]) || 0) >= 252 ? 0 : 252;
+        side.evs[key] = next;
+        const input = card.querySelector(`[data-ev="${key}"]`);
+        if (input) input.value = next;
+        onChange();
+      });
+    });
+
     card.querySelectorAll('[data-iv]').forEach(el => {
       el.addEventListener('input', () => {
         side.ivs[el.dataset.iv] = Math.max(0, Math.min(31, Number(el.value) || 0));
@@ -589,58 +614,60 @@ export function createDamageCalcTool({
     fieldCard.setAttribute('aria-label', '对战场地与条件');
     fieldCard.innerHTML = `
       <div class="dc-side-head">
-        <h3>场地与条件</h3>
-        <button type="button" class="tb-btn tb-btn-primary" data-dc-swap>⇄ 攻防互换</button>
+        <h3>场地条件</h3>
+        <button type="button" class="tb-btn tb-btn-primary" data-dc-swap>⇄ 互换</button>
       </div>
 
       <div class="dc-field-stack">
-        <label class="control-field">
-          <span>计算世代</span>
-          <select class="dc-select" data-field="gen">
-            ${Array.from({ length: 9 }, (_, i) => 9 - i).map(g => `<option value="${g}"${g === genNum ? ' selected' : ''}>第 ${g} 世代</option>`).join('')}
-          </select>
-        </label>
-
-        <div class="dc-field-group">
-          <span class="dc-sub-label">对战模式</span>
-          <div class="st-inline">
-            <button type="button" class="st-pill${field.gameType === 'Singles' ? ' is-active' : ''}" data-dc-gametype="Singles">单打 (6v6)</button>
-            <button type="button" class="st-pill${field.gameType === 'Doubles' ? ' is-active' : ''}" data-dc-gametype="Doubles">双打</button>
+        <div class="dc-field-two">
+          <label class="control-field">
+            <span>世代</span>
+            <select class="dc-select" data-field="gen">
+              ${Array.from({ length: 9 }, (_, i) => 9 - i).map(g => `<option value="${g}"${g === genNum ? ' selected' : ''}>Gen ${g}</option>`).join('')}
+            </select>
+          </label>
+          <div class="dc-field-group">
+            <span class="dc-sub-label">模式</span>
+            <div class="st-inline">
+              <button type="button" class="st-pill${field.gameType === 'Singles' ? ' is-active' : ''}" data-dc-gametype="Singles">单打</button>
+              <button type="button" class="st-pill${field.gameType === 'Doubles' ? ' is-active' : ''}" data-dc-gametype="Doubles">双打</button>
+            </div>
           </div>
         </div>
 
-        <label class="control-field">
-          <span>天气</span>
-          <select class="dc-select" data-field="weather">
-            ${WEATHERS.map(w => `<option value="${w.value}"${w.value === field.weather ? ' selected' : ''}>${w.label}</option>`).join('')}
-          </select>
-        </label>
-
-        <label class="control-field">
-          <span>场地</span>
-          <select class="dc-select" data-field="terrain">
-            ${TERRAINS.map(t => `<option value="${t.value}"${t.value === field.terrain ? ' selected' : ''}>${t.label}</option>`).join('')}
-          </select>
-        </label>
+        <div class="dc-field-two">
+          <label class="control-field">
+            <span>天气</span>
+            <select class="dc-select" data-field="weather">
+              ${WEATHERS.map(w => `<option value="${w.value}"${w.value === field.weather ? ' selected' : ''}>${w.label}</option>`).join('')}
+            </select>
+          </label>
+          <label class="control-field">
+            <span>场地</span>
+            <select class="dc-select" data-field="terrain">
+              ${TERRAINS.map(t => `<option value="${t.value}"${t.value === field.terrain ? ' selected' : ''}>${t.label}</option>`).join('')}
+            </select>
+          </label>
+        </div>
 
         <div class="dc-field-group">
-          <span class="dc-sub-label">进攻与防御修正</span>
+          <span class="dc-sub-label">攻防状态</span>
           <div class="st-toggles">
-            <label class="calc-chip"><input type="checkbox" data-field-bool="isCrit"${field.isCrit ? ' checked' : ''}><span>命中要害</span></label>
-            <label class="calc-chip"><input type="checkbox" data-field-bool="helpingHand"${field.helpingHand ? ' checked' : ''}><span>帮助 ×1.5</span></label>
-            <label class="calc-chip"><input type="checkbox" data-field-bool="reflect"${field.reflect ? ' checked' : ''}><span>防守方反射壁</span></label>
-            <label class="calc-chip"><input type="checkbox" data-field-bool="lightScreen"${field.lightScreen ? ' checked' : ''}><span>防守方光墙</span></label>
-            <label class="calc-chip"><input type="checkbox" data-field-bool="auroraVeil"${field.auroraVeil ? ' checked' : ''}><span>防守方极光幕</span></label>
-            <label class="calc-chip"><input type="checkbox" data-field-bool="stealthRock"${field.stealthRock ? ' checked' : ''}><span>防守方隐形岩</span></label>
+            <label class="calc-chip"><input type="checkbox" data-field-bool="isCrit"${field.isCrit ? ' checked' : ''}><span>要害</span></label>
+            <label class="calc-chip"><input type="checkbox" data-field-bool="helpingHand"${field.helpingHand ? ' checked' : ''}><span>帮助</span></label>
+            <label class="calc-chip"><input type="checkbox" data-field-bool="reflect"${field.reflect ? ' checked' : ''}><span>反射壁</span></label>
+            <label class="calc-chip"><input type="checkbox" data-field-bool="lightScreen"${field.lightScreen ? ' checked' : ''}><span>光墙</span></label>
+            <label class="calc-chip"><input type="checkbox" data-field-bool="auroraVeil"${field.auroraVeil ? ' checked' : ''}><span>极光幕</span></label>
+            <label class="calc-chip"><input type="checkbox" data-field-bool="stealthRock"${field.stealthRock ? ' checked' : ''}><span>隐形岩</span></label>
           </div>
         </div>
 
-        <label class="control-field">
-          <span>防守方撒菱层数</span>
-          <select class="dc-select" data-field="spikes">
-            ${[0, 1, 2, 3].map(n => `<option value="${n}"${n === field.spikes ? ' selected' : ''}>${n === 0 ? '无撒菱' : `${n} 层撒菱`}</option>`).join('')}
-          </select>
-        </label>
+        <div class="dc-field-group">
+          <span class="dc-sub-label">防守方撒菱</span>
+          <div class="st-inline">
+            ${[0, 1, 2, 3].map(n => `<button type="button" class="st-pill${field.spikes === n ? ' is-active' : ''}" data-dc-spikes="${n}">${n === 0 ? '无' : `${n}层`}</button>`).join('')}
+          </div>
+        </div>
       </div>
     `;
 
@@ -675,9 +702,12 @@ export function createDamageCalcTool({
       onChange();
     });
 
-    fieldCard.querySelector('[data-field="spikes"]').addEventListener('change', e => {
-      field.spikes = Number(e.target.value) || 0;
-      onChange();
+    fieldCard.querySelectorAll('[data-dc-spikes]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        field.spikes = Number(btn.dataset.dcSpikes) || 0;
+        fieldCard.querySelectorAll('[data-dc-spikes]').forEach(b => b.classList.toggle('is-active', Number(b.dataset.dcSpikes) === field.spikes));
+        onChange();
+      });
     });
 
     fieldCard.querySelectorAll('[data-field-bool]').forEach(cb => {

@@ -80,6 +80,8 @@ export function createTeamBuilder({
   let renderVersion = 0;
   let currentGraph = null;
   let hoveredId = null;
+  let mobileTab = 'teammate';
+  let mobileFocusId = null;
 
   function buildLookup() {
     const map = new Map();
@@ -132,6 +134,7 @@ export function createTeamBuilder({
     teamIds = teamIds.filter(item => item !== id);
     customPositions.delete(id);
     if (hoveredId === id) hoveredId = null;
+    if (mobileFocusId === id) mobileFocusId = null;
     onTeamChange?.(teamIds);
     void render();
     return true;
@@ -464,6 +467,7 @@ export function createTeamBuilder({
       teamIds = [];
       customPositions.clear();
       hoveredId = null;
+      mobileFocusId = null;
       onTeamChange?.(teamIds);
       void render();
     });
@@ -753,6 +757,162 @@ export function createTeamBuilder({
     stageWrap.appendChild(stage);
     shell.appendChild(stageWrap);
     shell.appendChild(footerBar);
+
+    // 4. Mobile-native touch board (shown on <= 820px via CSS; shares exact same graph & state)
+    const mobileBoard = document.createElement('div');
+    mobileBoard.className = 'tb-mobile-board';
+
+    if (!teamIds.length) {
+      const mStarter = document.createElement('div');
+      mStarter.className = 'tb-m-starter';
+      mStarter.innerHTML = '<h3>选择一只核心宝可梦开始互动配队</h3><div class="tb-m-starter-grid"></div>';
+      const mGrid = mStarter.querySelector('.tb-m-starter-grid');
+      for (const entry of entries.slice(0, 8)) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'tb-m-card tb-m-card-starter';
+        const av = document.createElement('span');
+        av.className = 'tb-avatar tb-avatar-sm';
+        av.appendChild(createAvatarMedia(entry));
+        chip.appendChild(av);
+        const info = document.createElement('span');
+        info.className = 'tb-m-card-info';
+        info.innerHTML = `<strong>${escape(entry.zh || entry.en)}</strong><small>#${entry.rank} · ${percent(entry.usage)}</small>`;
+        chip.appendChild(info);
+        const plus = document.createElement('span');
+        plus.className = 'tb-m-action-icon tb-m-add';
+        plus.textContent = '＋';
+        chip.appendChild(plus);
+        chip.addEventListener('click', () => addMember(entry.id));
+        mGrid.appendChild(chip);
+      }
+      mobileBoard.appendChild(mStarter);
+    } else {
+      if (mobileFocusId && !teamIds.includes(mobileFocusId)) mobileFocusId = null;
+
+      // Mobile center team ring strip (tap avatar to focus its links, tap × to remove)
+      const teamStrip = document.createElement('div');
+      teamStrip.className = 'tb-m-team-strip';
+      teamStrip.innerHTML = `<div class="tb-m-strip-head"><span>已选队伍（${teamIds.length} / ${MAX_TEAM_SIZE}）</span>${mobileFocusId ? `<button type="button" class="tb-m-clear-focus">显示全队</button>` : '<small>点头像筛选关联 · 点 × 移出</small>'}</div><div class="tb-m-team-circles"></div>`;
+      const clearFocusBtn = teamStrip.querySelector('.tb-m-clear-focus');
+      if (clearFocusBtn) {
+        clearFocusBtn.addEventListener('click', () => {
+          mobileFocusId = null;
+          void render();
+        });
+      }
+
+      const circlesRow = teamStrip.querySelector('.tb-m-team-circles');
+      for (const node of graph.teamNodes) {
+        const item = document.createElement('div');
+        item.className = `tb-m-team-item${mobileFocusId === node.id ? ' is-focused' : ''}`;
+
+        const focusBtn = document.createElement('button');
+        focusBtn.type = 'button';
+        focusBtn.className = 'tb-m-team-btn';
+        focusBtn.setAttribute('aria-pressed', String(mobileFocusId === node.id));
+        const av = document.createElement('span');
+        av.className = 'tb-avatar tb-avatar-sm';
+        av.appendChild(createAvatarMedia(node));
+        const slotTag = document.createElement('span');
+        slotTag.className = 'tb-node-badge tb-badge-team';
+        slotTag.textContent = `#${node.slot}`;
+        av.appendChild(slotTag);
+        focusBtn.appendChild(av);
+
+        const nm = document.createElement('span');
+        nm.className = 'tb-m-team-name';
+        nm.textContent = node.zh || node.en;
+        focusBtn.appendChild(nm);
+
+        focusBtn.addEventListener('click', () => {
+          mobileFocusId = mobileFocusId === node.id ? null : node.id;
+          void render();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'tb-m-team-del';
+        delBtn.setAttribute('aria-label', `移出 ${node.zh || node.en}`);
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => removeMember(node.id));
+
+        item.appendChild(focusBtn);
+        item.appendChild(delBtn);
+        circlesRow.appendChild(item);
+      }
+      mobileBoard.appendChild(teamStrip);
+
+      // Mobile segmented tabs: 推荐队友 (solid green) vs 劣势对手 (dashed amber)
+      const tabBar = document.createElement('div');
+      tabBar.className = 'tb-m-tabs';
+      tabBar.innerHTML = `
+        <button type="button" class="tb-m-tab tb-m-tab-mate${mobileTab === 'teammate' ? ' is-active' : ''}" data-m-tab="teammate">推荐队友</button>
+        <button type="button" class="tb-m-tab tb-m-tab-counter${mobileTab === 'counter' ? ' is-active' : ''}" data-m-tab="counter">劣势对手</button>
+      `;
+      tabBar.querySelectorAll('[data-m-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          mobileTab = btn.dataset.mTab;
+          void render();
+        });
+      });
+      mobileBoard.appendChild(tabBar);
+
+      const pool = mobileTab === 'teammate' ? graph.teammateNodes : graph.counterNodes;
+      const visiblePool = mobileFocusId
+        ? pool.filter(node => node.connectedTeamIds.includes(mobileFocusId))
+        : pool;
+
+      const listGrid = document.createElement('div');
+      listGrid.className = `tb-m-grid tb-m-grid-${mobileTab}`;
+
+      if (!visiblePool.length) {
+        listGrid.innerHTML = `<p class="empty">${mobileFocusId ? '该队员暂无对应条目，点击上方“显示全队”查看全部。' : '当前快照暂无数据。'}</p>`;
+      } else {
+        const isFull = teamIds.length >= MAX_TEAM_SIZE;
+        for (const node of visiblePool) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `tb-m-card tb-m-card-${mobileTab}`;
+          card.disabled = isFull;
+
+          const av = document.createElement('span');
+          av.className = 'tb-avatar tb-avatar-sm';
+          av.appendChild(createAvatarMedia(node));
+          if (node.degree >= 2) {
+            const pill = document.createElement('span');
+            pill.className = `tb-node-badge ${mobileTab === 'teammate' ? 'tb-badge-synergy' : 'tb-badge-threat'}`;
+            pill.textContent = `×${node.degree}`;
+            av.appendChild(pill);
+          }
+          card.appendChild(av);
+
+          const linkedNames = node.connectedTeamIds
+            .map(tid => lookup.get(tid)?.zh || lookup.get(tid)?.en || tid)
+            .slice(0, 2)
+            .join('、') + (node.connectedTeamIds.length > 2 ? '…' : '');
+          const statPct = mobileTab === 'teammate' ? percent(node.maxShare) : percent(node.maxProbability);
+
+          const info = document.createElement('span');
+          info.className = 'tb-m-card-info';
+          info.innerHTML = `<strong>${escape(node.zh || node.en)}</strong><small>${statPct} · ${escape(linkedNames)}</small>`;
+          card.appendChild(info);
+
+          const addIcon = document.createElement('span');
+          addIcon.className = `tb-m-action-icon ${isFull ? 'tb-m-full' : 'tb-m-add'}`;
+          addIcon.textContent = isFull ? '满' : '＋';
+          card.appendChild(addIcon);
+
+          card.addEventListener('click', () => {
+            if (!isFull) addMember(node.id);
+          });
+          listGrid.appendChild(card);
+        }
+      }
+      mobileBoard.appendChild(listGrid);
+    }
+
+    shell.appendChild(mobileBoard);
     container.appendChild(shell);
   }
 

@@ -127,7 +127,7 @@ function setKindUi(kind) {
   const isTool = ['team', 'speed', 'calc'].includes(kind);
   $('snapshot-controls').hidden = !usesSnapshot;
   const metaStrip = document.querySelector('.meta-strip');
-  if (metaStrip) metaStrip.hidden = !usesSnapshot;
+  if (metaStrip) metaStrip.hidden = kind !== 'pokemon';
   const searchBox = $('search-box');
   if (searchBox) searchBox.hidden = isTool;
   $('workspace').hidden = isTool;

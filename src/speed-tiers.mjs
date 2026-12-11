@@ -113,31 +113,26 @@ export function createSpeedTierTool({
 
     const modChips = speedInfo.modifiers.length
       ? speedInfo.modifiers.map(m => `<span class="meta-badge meta-badge-accent">${escape(m)}</span>`).join('')
-      : '<span class="meta-badge">无额外倍率</span>';
+      : '';
 
     kpiBox.innerHTML = `
-      <div class="st-mon-summary">
-        ${renderAvatarHtml(current, 'poke-avatar-lg')}
-        <div class="st-mon-meta">
-          <strong>${escape(current.zh || current.en)}</strong>
-          <small>${escape(current.en || current.id)} · 速度种族值 <b>${speedInfo.baseSpe}</b></small>
-          <div class="detail-badges">${typeBadges}</div>
+      <div class="st-kpi-bar">
+        <div class="st-mon-summary">
+          ${renderAvatarHtml(current, 'poke-avatar-sm')}
+          <div class="st-mon-meta">
+            <strong>${escape(current.zh || current.en)}</strong>
+            <small>种族 <b>${speedInfo.baseSpe}</b> · 面板 <b>${speedInfo.rawSpe}</b></small>
+          </div>
         </div>
-      </div>
-      <div class="st-kpi-grid">
-        <div class="st-kpi-main">
-          <span>最终实数速度</span>
+        <div class="st-kpi-badge">
+          <span>最终速度</span>
           <strong>${speedInfo.effectiveSpe}</strong>
         </div>
-        <div class="st-kpi-sub">
-          <span>面板速度</span>
-          <strong>${speedInfo.rawSpe}</strong>
-        </div>
       </div>
-      <div class="st-mod-row">${modChips}</div>
-      <p class="detail-note">${nextFaster
-        ? `下一个更快的基准：<strong>${escape(nextFaster.zh || nextFaster.en)}（${escape(nextFaster.modeLabel)}，${nextFaster.speed}）</strong>，需再提高 <strong>${nextFaster.speed - speedInfo.effectiveSpe + 1}</strong> 点速度以超速。`
-        : '已超过当前勾选基准中的所有环境热门配置。'}（当前基准共 ${allRows.length} 项：快于我方 ${fasterCount} / 慢于我方 ${slowerCount}）</p>
+      ${modChips ? `<div class="st-mod-row">${modChips}</div>` : ''}
+      <p class="st-next-tip">${nextFaster
+        ? `下一更快：<strong>${escape(nextFaster.zh || nextFaster.en)}</strong>（${escape(nextFaster.modeLabel)} ${nextFaster.speed}），需 <strong>+${nextFaster.speed - speedInfo.effectiveSpe + 1}</strong> 速超车`
+        : '已超速当前基准全部热门配置'} · 快 ${fasterCount} / 慢 ${slowerCount}</p>
     `;
     hydrateAvatars(kpiBox);
 
@@ -146,8 +141,8 @@ export function createSpeedTierTool({
     const markerHtml = `
       <div class="st-row st-row-self">
         <span class="st-speed-num">${speedInfo.effectiveSpe}</span>
-        <span class="st-self-label">▶ 我方当前速度：${escape(current.zh || current.en)}（面板 ${speedInfo.rawSpe}）</span>
-        <span class="st-delta st-delta-self">基准线</span>
+        <span class="st-self-label">▶ 我方：${escape(current.zh || current.en)}（面板 ${speedInfo.rawSpe}）</span>
+        <span class="st-delta st-delta-self">当前线</span>
       </div>
     `;
 
@@ -167,10 +162,7 @@ export function createSpeedTierTool({
           <span class="st-speed-num">${row.speed}</span>
           <span class="st-mon-cell">
             ${renderAvatarHtml(row, 'poke-avatar-xs')}
-            <span class="st-mon-names">
-              <strong>${escape(row.zh || row.en)}</strong>
-              <small>${escape(row.en)} · 种族 ${row.baseSpe}</small>
-            </span>
+            <span class="st-mon-names"><strong>${escape(row.zh || row.en)}</strong> <small>种族 ${row.baseSpe}</small></span>
           </span>
           <span class="st-mode-tag st-mode-${row.modeId}">${escape(row.modeLabel)}</span>
           <span class="st-delta st-delta-${row.relation}">${deltaText}</span>
@@ -209,73 +201,72 @@ export function createSpeedTierTool({
       <section class="st-panel st-config-card" aria-label="我方速度配置">
         <div class="st-card-head">
           <h2>速度线计算</h2>
-          <span class="meta-badge">第 ${genNum} 世代机制</span>
+          <span class="meta-badge">Gen ${genNum}</span>
         </div>
 
         <div class="calc-picker" data-st-picker>
-          <label class="control-field">
-            <span>选择宝可梦</span>
-            <input type="search" class="calc-picker-input" value="${escape(current.zh ? `${current.zh} (${current.en})` : current.en)}" placeholder="输入中文、English、拼音或首字母" autocomplete="off">
-          </label>
+          <input type="search" class="calc-picker-input" value="${escape(current.zh ? `${current.zh} (${current.en})` : current.en)}" placeholder="切换宝可梦（中文 / English / 拼音）" autocomplete="off" aria-label="选择宝可梦">
           <div class="tb-picker-dropdown" hidden></div>
         </div>
 
         <div class="st-kpi-wrap" data-st-kpi></div>
 
         <div class="st-controls-grid">
-          <div class="st-field-row">
-            <label>等级</label>
-            <div class="st-inline">
-              <button type="button" class="st-pill${state.level === 100 ? ' is-active' : ''}" data-st-lv="100">Lv.100</button>
-              <button type="button" class="st-pill${state.level === 50 ? ' is-active' : ''}" data-st-lv="50">Lv.50</button>
-              <input type="number" class="st-num" data-st-input="level" min="1" max="100" value="${state.level}">
+          <div class="st-two-col">
+            <div class="st-field-row">
+              <label>等级</label>
+              <div class="st-inline">
+                <button type="button" class="st-pill${state.level === 100 ? ' is-active' : ''}" data-st-lv="100">100</button>
+                <button type="button" class="st-pill${state.level === 50 ? ' is-active' : ''}" data-st-lv="50">50</button>
+                <input type="number" class="st-num" data-st-input="level" min="1" max="100" value="${state.level}" aria-label="等级">
+              </div>
+            </div>
+            <div class="st-field-row">
+              <label>个体值 IV</label>
+              <div class="st-inline">
+                <button type="button" class="st-pill${state.iv === 0 ? ' is-active' : ''}" data-st-iv="0">0</button>
+                <button type="button" class="st-pill${state.iv === 31 ? ' is-active' : ''}" data-st-iv="31">31</button>
+                <input type="number" class="st-num" data-st-input="iv" min="0" max="31" value="${state.iv}" aria-label="速度个体值">
+              </div>
             </div>
           </div>
 
           <div class="st-field-row">
             <label>速度努力值 (EV)</label>
             <div class="st-inline">
-              <input type="range" class="st-range" data-st-range="ev" min="0" max="252" step="4" value="${state.ev}">
-              <input type="number" class="st-num" data-st-input="ev" min="0" max="252" value="${state.ev}">
+              <input type="range" class="st-range" data-st-range="ev" min="0" max="252" step="4" value="${state.ev}" aria-label="速度努力值滑块">
+              <input type="number" class="st-num" data-st-input="ev" min="0" max="252" value="${state.ev}" aria-label="速度努力值">
               <button type="button" class="st-pill" data-st-ev="0">0</button>
               <button type="button" class="st-pill" data-st-ev="252">252</button>
             </div>
           </div>
 
-          <div class="st-field-row">
-            <label>速度个体值 (IV)</label>
-            <div class="st-inline">
-              <input type="number" class="st-num" data-st-input="iv" min="0" max="31" value="${state.iv}">
-              <button type="button" class="st-pill${state.iv === 0 ? ' is-active' : ''}" data-st-iv="0">0 IV</button>
-              <button type="button" class="st-pill${state.iv === 31 ? ' is-active' : ''}" data-st-iv="31">31 IV</button>
+          <div class="st-two-col">
+            <div class="st-field-row">
+              <label>性格修正</label>
+              <div class="st-inline">
+                <button type="button" class="st-pill${state.natureMod === 0.9 ? ' is-active' : ''}" data-st-nat="0.9">-10%</button>
+                <button type="button" class="st-pill${state.natureMod === 1 ? ' is-active' : ''}" data-st-nat="1">无</button>
+                <button type="button" class="st-pill${state.natureMod === 1.1 ? ' is-active' : ''}" data-st-nat="1.1">+10%</button>
+              </div>
+            </div>
+            <div class="st-field-row">
+              <label>能力等级</label>
+              <select class="st-select" data-st-select="boost" aria-label="速度能力等级">
+                ${Array.from({ length: 13 }, (_, i) => 6 - i).map(v => `<option value="${v}"${v === state.boost ? ' selected' : ''}>${v > 0 ? `+${v} 级` : v === 0 ? '0 级' : `${v} 级`}</option>`).join('')}
+              </select>
             </div>
           </div>
 
           <div class="st-field-row">
-            <label>性格修正</label>
-            <div class="st-inline">
-              <button type="button" class="st-pill${state.natureMod === 0.9 ? ' is-active' : ''}" data-st-nat="0.9">减速 -10%</button>
-              <button type="button" class="st-pill${state.natureMod === 1 ? ' is-active' : ''}" data-st-nat="1">无修正</button>
-              <button type="button" class="st-pill${state.natureMod === 1.1 ? ' is-active' : ''}" data-st-nat="1.1">加速 +10%</button>
-            </div>
-          </div>
-
-          <div class="st-field-row">
-            <label>能力等级变化</label>
-            <select class="st-select" data-st-select="boost">
-              ${Array.from({ length: 13 }, (_, i) => 6 - i).map(v => `<option value="${v}"${v === state.boost ? ' selected' : ''}>${v > 0 ? `+${v}` : v === 0 ? '0（无变化）' : v}</option>`).join('')}
-            </select>
-          </div>
-
-          <div class="st-field-row">
-            <label>道具 / 场地 / 状态修正</label>
+            <label>倍率与状态</label>
             <div class="st-toggles">
-              <label class="calc-chip"><input type="checkbox" data-st-flag="scarf"${state.scarf ? ' checked' : ''}><span>讲究围巾 ×1.5</span></label>
+              <label class="calc-chip"><input type="checkbox" data-st-flag="scarf"${state.scarf ? ' checked' : ''}><span>围巾 ×1.5</span></label>
               <label class="calc-chip"><input type="checkbox" data-st-flag="tailwind"${state.tailwind ? ' checked' : ''}><span>顺风 ×2</span></label>
-              <label class="calc-chip"><input type="checkbox" data-st-flag="abilityDouble"${state.abilityDouble ? ' checked' : ''}><span>特性翻倍 ×2</span></label>
-              <label class="calc-chip"><input type="checkbox" data-st-flag="protoBoost"${state.protoBoost ? ' checked' : ''}><span>古代/夸克 ×1.5</span></label>
+              <label class="calc-chip"><input type="checkbox" data-st-flag="abilityDouble"${state.abilityDouble ? ' checked' : ''}><span>特性 ×2</span></label>
+              <label class="calc-chip"><input type="checkbox" data-st-flag="protoBoost"${state.protoBoost ? ' checked' : ''}><span>古代/夸克</span></label>
               <label class="calc-chip"><input type="checkbox" data-st-flag="paralyzed"${state.paralyzed ? ' checked' : ''}><span>麻痹</span></label>
-              <label class="calc-chip"><input type="checkbox" data-st-flag="ironBall"${state.ironBall ? ' checked' : ''}><span>黑色铁球 ×0.5</span></label>
+              <label class="calc-chip"><input type="checkbox" data-st-flag="ironBall"${state.ironBall ? ' checked' : ''}><span>铁球 ×0.5</span></label>
             </div>
           </div>
         </div>
@@ -283,13 +274,11 @@ export function createSpeedTierTool({
 
       <section class="st-panel st-ladder-card" aria-label="环境速度线对照表">
         <div class="st-ladder-head">
-          <div>
-            <h2>当前环境速度线（Top 40）</h2>
-          </div>
-          <input type="search" class="st-ladder-filter" data-st-filter value="${escape(state.filter)}" placeholder="筛选环境宝可梦（中文 / English / 拼音）" autocomplete="off">
+          <h2>环境速度线（Top 40）</h2>
+          <input type="search" class="st-ladder-filter" data-st-filter value="${escape(state.filter)}" placeholder="筛选环境宝可梦…" autocomplete="off">
         </div>
         <div class="st-mode-bar">
-          ${BENCHMARK_MODES.map(m => `<label class="calc-chip"><input type="checkbox" data-st-mode="${m.id}"${state.modes.includes(m.id) ? ' checked' : ''}><span>${m.label}</span></label>`).join('')}
+          ${BENCHMARK_MODES.map(m => `<label class="calc-chip"><input type="checkbox" data-st-mode="${m.id}"${state.modes.includes(m.id) ? ' checked' : ''}><span>${m.short}</span></label>`).join('')}
         </div>
         <div class="st-ladder-list" data-st-ladder></div>
       </section>
