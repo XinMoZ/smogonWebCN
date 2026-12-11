@@ -4,7 +4,7 @@ import { readFile, writeFile, rename } from 'node:fs/promises';
 export const DAY=24*60*60*1000;
 export function runScript(script) {
   return new Promise((resolve,reject)=>{
-    const child=spawn(process.execPath,[script],{stdio:'inherit',windowsHide:true});
+    const child=spawn(process.execPath,[script],{cwd:new URL('..',import.meta.url),stdio:'inherit',windowsHide:true});
     child.once('error',reject);
     child.once('exit',code=>code===0?resolve():reject(Error(`${script} exited ${code}`)));
   });

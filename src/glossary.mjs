@@ -7,6 +7,6 @@ export function renderGlossary(entry,effect={}) {
   const text=effect.text||effect.battleText;
   const provider=effect.battleSource?.includes('graphql.pokeapi.co')?'PokéAPI':'Showdown';
   const source=effect.text?(effect.source==='local'?'词条说明':`PokéAPI${effect.language==='en'?' · 英文回退':''}${effect.version?` · ${versions[effect.version]||effect.version}`:''}`):`${provider} · 英文回退`;
-  const extra=effect.text&&effect.battleText?`<details><summary>详细对战说明（${provider} · 英文）</summary><p>${escape(effect.battleText)}</p></details>`:'';
+  const extra=effect.battleText?`<section class="stat-group"><h3>${provider==='Showdown'?'Smogon 对战说明':'对战详解'}</h3>${effect.battleTextZh?`<p>${escape(effect.battleTextZh)}</p><p class="detail-note">社区中文译文${effect.battleTranslationKind==='summary'?' · 中文摘要，完整细节请查看英文原文':''}</p>`: '<p class="detail-note">此词条暂无与上游原文匹配的中文译文。</p>'}<details><summary>查看英文原文</summary><p>${escape(effect.battleText)}</p></details></section>`:'';
   return `<article class="detail-card"><h2>${escape(entry.zh||entry.en)}</h2><p>${escape(entry.en)}</p>${mechanics}<section class="stat-group"><h3>效果说明</h3><p>${escape(text||'上游尚未收录该词条的效果说明。')}</p>${text?`<p class="detail-note">${escape(source)}</p>`:''}${effect.variantNote?`<p>${escape(effect.variantNote)}</p>`:''}${extra}</section><p class="detail-note">词典说明与参数参考上游资料，不随当前分级切换。历史世代、Champions 与特殊赛制的实际效果及可用性可能不同。</p></article>`;
 }

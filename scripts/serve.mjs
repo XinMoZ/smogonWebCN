@@ -3,15 +3,22 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { historyData } from './history-api.mjs';
 import { startAutoUpdate } from './auto-update.mjs';
+import { fileURLToPath } from 'node:url';
+import { localManifest } from './local-manifest.mjs';
 
-const root = resolve('.');
+const root = resolve(fileURLToPath(new URL('..',import.meta.url)));
+process.chdir(root);
+const port=Number(process.env.PORT||5173),host=process.env.HOST||'127.0.0.1';
 // Bind first; the background import must never delay browsing existing data.
 let updater;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
-http.createServer(async (req, res) => {
+const server=http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname);
+    if(pathname==='/api/manifest') {
+      res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(await localManifest(root)));return;
+    }
     if(pathname==='/api/update-status') {
       res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(updater?.status||{running:false,error:null}));return;
     }
@@ -37,7 +44,7 @@ http.createServer(async (req, res) => {
     }
     res.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream', 'Cache-Control': 'no-cache', ...(compressed?{'Content-Encoding':'gzip'}:{}) }).end(content);
   } catch { res.writeHead(404).end('Not found'); }
-}).listen(5173, '127.0.0.1', async () => {
-  console.log('Open http://127.0.0.1:5173');
+}).listen(port, host, async () => {
+  console.log(`Open http://${host}:${server.address().port}`);
   updater=await startAutoUpdate();
 });

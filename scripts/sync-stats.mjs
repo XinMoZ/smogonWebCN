@@ -1,4 +1,5 @@
-import { mkdir, readFile, writeFile, rename, readdir, rm } from 'node:fs/promises';
+import { isMain } from './cli.mjs';
+import { mkdir, readFile, writeFile, rename, readdir, rm, access } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { gzip } from 'node:zlib';
@@ -49,7 +50,7 @@ async function sync() {
       try {
         const path='.'+snapshot.directory;
         let existing;
-        try {existing=JSON.parse(await readFile(path+'/index.json','utf8'));} catch {}
+        try {existing=JSON.parse(await readFile(path+'/index.json','utf8'));await Promise.all(Array.from({length:8},(_,i)=>access(`${path}/details-${i}.json.gz`)));} catch {existing=null;}
         if (!existing || existing.localizationVersion!==4) {
           const raw=await fetchJSON(snapshot.source);
           if(raw.info.metagame!==snapshot.format || raw.info.cutoff!==snapshot.rating) throw Error('源文件与目录不匹配');
@@ -93,4 +94,4 @@ async function sync() {
   console.log(JSON.stringify({requested:report.requested,completed:report.completed,failures:report.failures.length,skippedEntries:report.skippedEntries}));
   if(report.failures.length) process.exitCode=1;
 }
-if(process.argv[1]===import.meta.filename) await sync();
+if(isMain(import.meta.url)) await sync();

@@ -1,21 +1,27 @@
 {
-  "generatedAt": "2026-12-11T01:29:12.928Z",
+  "generatedAt": "2026-12-11T01:41:39.227Z",
   "coverage": {
     "move": {
       "total": 954,
       "chinese": 929,
+      "smogonChinese": 917,
+      "smogonChineseFull": 549,
       "described": 954,
       "missing": []
     },
     "item": {
       "total": 2223,
       "chinese": 2176,
+      "smogonChinese": 213,
+      "smogonChineseFull": 0,
       "described": 2223,
       "missing": []
     },
     "ability": {
       "total": 374,
       "chinese": 307,
+      "smogonChinese": 254,
+      "smogonChineseFull": 0,
       "described": 315,
       "missing": [
         "waverider",

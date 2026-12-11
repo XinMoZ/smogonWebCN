@@ -1,6 +1,8 @@
+import { isMain } from './cli.mjs';
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import { fetchJSON, cachedFetch } from './network.mjs';
 import { toId } from '../src/search.mjs';
+import { battleTranslations, translateBattle } from './battle-translations.mjs';
 
 const endpoint='https://graphql.pokeapi.co/v1beta2';
 const clean=text=>String(text||'').replace(/\s+/g,' ').trim();
@@ -24,6 +26,7 @@ export function parseDescriptions(source) {
 export async function syncEffects() {
   const catalog=JSON.parse(await readFile('public/data/catalog.json','utf8'));
   const effects={schemaVersion:1,generatedAt:new Date().toISOString(),move:{},item:{},ability:{}};
+  const translations=await battleTranslations();
   const moves=await fetchJSON('https://play.pokemonshowdown.com/data/moves.json',{refresh:true});
   const coverage={};
   for(const kind of ['move','item','ability']) {
@@ -57,6 +60,7 @@ export async function syncEffects() {
       const value={};
       if(flavor) Object.assign(value,{text:clean(flavor.flavor_text),language:flavor.language_id===12?'zh-Hans':'en',version:flavor.versiongroup.name,versionGroupId:flavor.version_group_id,source:endpoint});
       if(showdown) value.battleText=showdown.desc||showdown.shortDesc;
+      if(showdown) Object.assign(value,translateBattle(translations,showdown));
       if(value.battleText) value.battleSource=`https://github.com/smogon/pokemon-showdown/blob/master/data/text/${kind==='ability'?'abilities':kind+'s'}.ts`;
       else if(fallback.has(id)) {value.battleText=clean(fallback.get(id)).replace(/\[([^\]]+)\]\{[^}]+\}/g,'$1');value.battleSource=endpoint;}
       if(variant) value.variantNote='觉醒力量的指定属性变体；威力与可用性随世代规则变化。';
@@ -67,11 +71,11 @@ export async function syncEffects() {
       if(['nothing','noability'].includes(entry.id)) Object.assign(value,{text:kind==='item'?'没有携带道具。':kind==='ability'?'不具有特性。':'没有招式。',language:'zh-Hans',source:'local'});
       effects[kind][entry.id]=value;
     }
-    coverage[kind]={total:catalog[kind].length,chinese:Object.values(effects[kind]).filter(row=>row.language==='zh-Hans').length,described:Object.values(effects[kind]).filter(row=>row.text||row.battleText).length,missing:catalog[kind].filter(row=>!effects[kind][row.id].text&&!effects[kind][row.id].battleText).map(row=>row.id)};
+    coverage[kind]={total:catalog[kind].length,chinese:Object.values(effects[kind]).filter(row=>row.language==='zh-Hans').length,smogonChinese:Object.values(effects[kind]).filter(row=>row.battleTextZh).length,smogonChineseFull:Object.values(effects[kind]).filter(row=>row.battleTranslationKind==='full').length,described:Object.values(effects[kind]).filter(row=>row.text||row.battleText).length,missing:catalog[kind].filter(row=>!effects[kind][row.id].text&&!effects[kind][row.id].battleText).map(row=>row.id)};
   }
   await writeFile('public/data/effects.json.tmp',JSON.stringify(effects)+'\n','utf8');
   await rename('public/data/effects.json.tmp','public/data/effects.json');
   await writeFile('public/data/effects-report.json',JSON.stringify({generatedAt:effects.generatedAt,coverage},null,2)+'\n','utf8');
   console.log(JSON.stringify(coverage));
 }
-if(process.argv[1]===import.meta.filename) await syncEffects();
+if(isMain(import.meta.url)) await syncEffects();

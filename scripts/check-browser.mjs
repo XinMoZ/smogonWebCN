@@ -21,9 +21,7 @@ try {
   });
   assert.deepEqual(await page.locator('#month option').evaluateAll(rows=>rows.map(row=>row.value)),expectedMonths);
   assert.ok(!(await page.locator('#series').innerText()).includes('9350'));
-  await page.locator('summary').filter({hasText:'350 Cup'}).click();
-  assert.ok((await page.locator('main > details').innerText()).includes('种族值'));
-  assert.ok((await page.locator('main > details').innerText()).includes('没有完整六人配队'));
+  assert.equal(await page.locator('main > details').count(),0);
   await page.locator('#update-status').filter({hasText:/后台|自动更新/}).waitFor();
   await page.locator('#detail h2').waitFor();
   await page.locator('#format').selectOption('gen9championsuu');
@@ -73,6 +71,8 @@ try {
   assert.ok((await page.locator('#detail').innerText()).includes('隐形岩'));
   assert.ok((await page.locator('#detail').innerText()).includes('效果说明'));
   assert.ok((await page.locator('#detail').innerText()).includes('属性：岩石'));
+  assert.ok((await page.locator('#detail').innerText()).includes('Smogon 对战说明'));
+  assert.ok((await page.locator('#detail').innerText()).includes('社区中文译文'));
   assert.ok(!(await page.locator('#detail').innerText()).includes('拼音：'));
   await page.locator('#search-kind').selectOption('item');
   await page.locator('#search').fill('hdx');
@@ -110,6 +110,16 @@ try {
   assert.ok((await page.locator('#detail').innerText()).includes('无特性'));
   await mkdir('data/raw',{recursive:true});
   await page.screenshot({path:'data/raw/mobile-preview.png',fullPage:true});
+  const cold=await browser.newPage();
+  await cold.route('**/api/manifest',async route=>{
+    const response=await route.fetch();const body=await response.json();
+    await route.fulfill({json:{...body,snapshots:[]}});
+  });
+  await cold.goto('http://127.0.0.1:5173/');
+  await cold.locator('#list .pokemon').first().waitFor();
+  assert.ok((await cold.locator('#month option').first().innerText()).includes('按需获取'));
+  await cold.locator('#detail .metrics').waitFor();
+  await cold.close();
   assert.deepEqual(errors,[]);
   console.log('Browser checks passed: bilingual/pinyin search, gzip details, tier/cutoff, dictionaries, mobile width, no JS errors.');
 } finally {await browser.close();}

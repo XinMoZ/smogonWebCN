@@ -1,3 +1,4 @@
+import { isMain } from './cli.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { toId } from '../src/search.mjs';
@@ -40,7 +41,7 @@ export function convert(raw, names = []) {
   return { pokemon, details, skipped };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
+if (isMain(import.meta.url)) {
   const [input,month,format,rating] = process.argv.slice(2);
   if (!input || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month || '') || !/^[a-z0-9]+$/.test(format || '') || !/^\d+$/.test(rating || '')) throw Error('用法：node scripts/import-stats.mjs <chaos.json> <YYYY-MM> <format> <rating>');
   const raw = JSON.parse(await readFile(input,'utf8'));

@@ -12,6 +12,10 @@
     "import:stats": "node scripts/import-stats.mjs",
     "sync:names": "node scripts/sync-names.mjs",
     "sync:stats": "node scripts/sync-stats.mjs",
-    "sync:effects": "node scripts/sync-effects.mjs"
+    "sync:effects": "node scripts/sync-effects.mjs",
+    "start": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -1,3 +1,4 @@
+import { isMain } from './cli.mjs';
 import { writeFile, mkdir, readFile } from 'node:fs/promises';
 import { pinyin } from 'pinyin-pro';
 import { fetchJSON } from './network.mjs';
@@ -68,4 +69,4 @@ export async function syncNames() {
   console.log(JSON.stringify(report.counts));
   return catalog;
 }
-if (process.argv[1] === import.meta.filename) await syncNames();
+if (isMain(import.meta.url)) await syncNames();

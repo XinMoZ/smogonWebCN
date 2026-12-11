@@ -1,9 +1,9 @@
 import { renderGlossary } from './glossary.mjs';
 import { renderRows, renderCounters, configureNames } from './render.mjs';
 import { search } from './search.mjs';
-import { availableFormats, availableRatings, availableSeries, availableMonths, formatLabel, formatExplanation, detailBucket } from './snapshots.mjs';
+import { availableFormats, availableRatings, availableSeries, availableMonths, formatLabel, detailBucket } from './snapshots.mjs';
 const $ = id => document.getElementById(id);
-let manifest, catalog, effects = {}, entries = [], currentIndex, revision = 0, detailRevision = 0, selectedPokemon = null;
+let manifest, catalog, effects = {}, entries = [], currentIndex, revision = 0, detailRevision = 0, selectedPokemon = null, retryAfterUpdate = false, lastRecoveryAttempt = null;
 const chunks = new Map();
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const percent = value => `${(value * 100).toFixed(2)}%`;
@@ -34,7 +34,6 @@ function updateFilters() {
   const format = $('format').value || 'gen9ou', rating = Number($('rating').value || 1695);
   options('format', availableFormats(manifest.snapshots, $('month').value, $('series').value).map(value => [value, formatLabel(value, manifest.formats[value] || value)]));
   if ([...$('format').options].some(option => option.value === format)) $('format').value = format;
-  $('format-help').textContent=formatExplanation($('format').value);
   const ratings = availableRatings(manifest.snapshots, $('month').value, $('format').value);
   options('rating', ratings.map(value => [value, value === 0 ? '全部分段' : `${value}+`]));
   $('rating').value = ratings.includes(rating) ? rating : ratings.includes(1630) ? 1630 : ratings.at(-1);
@@ -67,10 +66,10 @@ async function load() {
     if(snapshot.remote) $('status').textContent='正在从 Smogon 请求历史数据…';
     const index = await json(`${snapshot.directory}/index.json`);
     if (version !== revision) return;
-    currentIndex = { ...snapshot, ...index }; entries = index.pokemon; document.querySelector('.notice').textContent = index.demo ? '当前为演示数据，数值不代表真实天梯环境。' : `Smogon 官方月度统计 · ${snapshot.month} · ${formatLabel(snapshot.format, manifest.formats[snapshot.format])} · ${snapshot.rating}+。数据按月发布；中文来自 PokéAPI，未收录的内容保留英文。`;
+    retryAfterUpdate=false;currentIndex = { ...snapshot, ...index }; entries = index.pokemon; document.querySelector('.notice').textContent = index.demo ? '当前为演示数据，数值不代表真实天梯环境。' : `Smogon 官方月度统计 · ${snapshot.month} · ${formatLabel(snapshot.format, manifest.formats[snapshot.format])} · ${snapshot.rating}+。数据按月发布；中文来自 PokéAPI，未收录的内容保留英文。`;
     renderList(); $('status').textContent = `${index.demo ? '演示快照' : 'Smogon 月度快照'} · ${snapshot.month} · ${entries.length} 只宝可梦`;
     if ($('search-kind').value === 'pokemon' && (selectedPokemon||entries.length)) selectPokemon(selectedPokemon||entries[0].id);
-  } catch (error) { if (version === revision) { entries=previousEntries;currentIndex=previousIndex;renderList();$('status').textContent = error.message; } }
+  } catch (error) { if (version === revision) { retryAfterUpdate=true;entries=previousEntries;currentIndex=previousIndex;renderList();$('status').textContent = error.message; } }
 }
 $('detail').addEventListener('click',event=>{
   const term=event.target.closest('button[data-term-id]');
@@ -93,8 +92,10 @@ $('list').addEventListener('click', event => {
     $('detail').innerHTML = renderGlossary(entry, effects[button.dataset.kind]?.[entry.id]);
   }
 });
+void showUpdateStatus();
+setInterval(showUpdateStatus,15000);
 try {
-  [manifest,catalog,effects] = await Promise.all([json('/public/data/manifest.json'),json('/public/data/catalog.json'),json('/public/data/effects.json').catch(()=>({}))]);
+  [manifest,catalog,effects] = await Promise.all([json('/api/manifest'),json('/public/data/catalog.json'),json('/public/data/effects.json').catch(()=>({}))]);
   configureNames(catalog);
   const available=await json('/public/data/available-snapshots.json');
   const localKeys=new Set(manifest.snapshots.map(row=>`${row.month}/${row.format}/${row.rating}`));
@@ -122,8 +123,7 @@ async function showUpdateStatus() {
     const state=await json('/api/update-status');
     const date=value=>new Date(value).toLocaleString('zh-CN');
     $('update-status').textContent=state.running?'正在后台检查并同步新记录，现有数据可继续浏览。':state.error?`上次自动更新失败：${state.error}。现有数据保留，将在下次检查重试。`:state.lastSuccessAt?`最近自动更新完成：${date(state.lastSuccessAt)}。刷新页面可加载最新目录。`:'启动时自动检查新记录；持续运行时每 24 小时再检查一次。';
+    if(retryAfterUpdate&&!state.running&&state.lastFinishedAt&&lastRecoveryAttempt!==state.lastFinishedAt) {lastRecoveryAttempt=state.lastFinishedAt;retryAfterUpdate=false;await load();}
     if(state.nextCheckAt) $('update-status').textContent+=` 下次检查：${date(state.nextCheckAt)}。`;
   } catch { $('update-status').textContent='自动更新状态暂不可用，请确认已启动最新版本的本地服务。'; }
 }
-void showUpdateStatus();
-setInterval(showUpdateStatus,15000);
