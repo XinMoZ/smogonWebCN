@@ -1,18 +1,19 @@
 # 中文 Singles 对战资料站
 
-面向 Pokémon Showdown 6v6 单打玩家的中文优先资料工具。默认查询 Champions 6v6 单打。本地保留 Champions 最近 4 个有数据月份，其他规则最近 1 个已发布月份；最近 12 个月内的其他历史快照可通过本地 API 按需从 Smogon 获取。中文名称来自 PokéAPI。
+面向 Pokémon Showdown 6v6 单打玩家的中文优先资料与配队工具。默认查询 Champions 6v6 单打。本地保留 Champions 最近 4 个有数据月份，其他规则最近 1 个已发布月份；最近 12 个月内的其他历史快照可通过本地 API 按需从 Smogon 获取。中文名称来自 PokéAPI，速度线与伤害计算引擎基于 `@smogon/calc`（MIT）。
 
 本地目录随自动更新滚动保留：Champions 最近 4 个有数据月份，其他规则最近 1 个已发布月份。月份仅展示年月，数据自动从可用来源加载；历史请求结果仅在服务进程内保留最多 3 个快照。
 
 ## 本地运行
 
-需要 Node.js 22 或更新版本。浏览已有本地数据无需安装前端依赖，在项目根目录执行：
+需要 Node.js 22 或更新版本（首次运行请先安装依赖以启用速度线、伤害计算器及数据同步脚本）：
 
 ```powershell
+npm install
 npm start
 ```
 
-浏览器打开 http://127.0.0.1:5173 。停止服务按 Ctrl+C。
+浏览器打开 http://127.0.0.1:5173 。停止服务按 Ctrl+C。前端使用原生 ES Modules + CSS，无需额外构建步骤。
 
 ```powershell
 node --test
@@ -20,31 +21,49 @@ node --test
 
 ## 已实现
 
-- 宝可梦、招式、道具和特性的中文、英文、全拼、带空格拼音、首字母搜索；形态基础物种别名。
+### 环境统计与词典查询
+
+- 宝可梦、招式、道具和特性的中文、英文、全拼、带空格拼音、首字母搜索；形态基础物种别名；支持 `/` 快捷键聚焦搜索与 `Esc` 清空。
 - 独立宝可梦名称搜索：查询完整词典，不受分级限制；选中后切换月份、规则或分段保留目标，无统计时明确提示。
-- 使用率列表、按宝可梦加载详情、移动端布局。
-- 根据 manifest 的可用数据选择月份、规则和 rating cutoff；无数据组合明确提示。
-- 招式、道具、特性、性格与 EV、太晶、队友、Checks & Counters；保留全量配置，可展开查看。
-- 招式、道具和特性词条展示效果，中文优先并注明版本，支持 Smogon 社区中文译文及英文原文；招式展示属性、分类、威力、命中、PP 和优先度。统计中的词条名称可点击查看效果。拼音和首字母只用于检索。
+- 根据 manifest 的可用数据选择规则系列、月份、对战规则和 rating cutoff；URL 查询参数同步当前视图，支持刷新保留与链接分享。
+- 现代响应式界面：宽屏等高双栏独立滚动（切换宝可梦自动置顶）、窄屏流畅堆叠布局，支持浅色 / 深色主题切换并持久化偏好。
+- 列表、详情页主标题、常见队友及**劣势对手**统一展示圆形精灵头像（Pokémon Showdown 精灵图 + 多级回退与彩色字徽兜底）。
+- 详情双栏结构化卡片：常见招式、常见道具、常见特性、结构化性格与 EV 胶囊、19 种属性色标太晶、常见队友与**劣势对手**（保留全量配置可展开查看；队友与劣势对手支持点击直达对应统计，招式/道具/特性支持点击查阅效果并一键返回）。
+- 招式、道具和特性词条展示效果，中文优先并注明版本，支持 Smogon 社区中文译文及英文原文；招式以 6 格基础参数网格展示属性、分类、威力、命中、PP 和优先度。拼音和首字母只用于检索。
+
+### 互动配队图谱（`互动配队`）
+
+- 桌面端左 / 中 / 右三区交互图谱：中间纵列排布已选队伍（最多 6 只），左侧以**实线**连接推荐队友（全局聚合最多 8 个），右侧以**虚线**连接劣势对手（全局聚合最多 8 个）；支持悬浮高亮连线、点击头像加入 / 移出队伍以及直接按住头像拖拽排版。
+- 手机端（`<= 820px`）自动切换为无横向滚动的触控配队面板：顶部 3 列队员圆环阵支持点击聚焦筛选该队员关联对象、点 `×` 移出，底部一键切换推荐队友与劣势对手卡片。
+- 内置 **Pokémon Showdown 格式导入 / 导出弹窗**：可按当前快照热门配置生成标准 Showdown 队伍文本一键复制，或直接粘贴 Showdown 文本（支持昵称、性别标记、道具及中文名）一键导入图谱。
+
+### 速度线计算（`速度线`）与伤害计算器（`伤害计算`）
+
+- 基于 Smogon 官方开源库 `@smogon/calc`（MIT 许可，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)），由本地服务按需下发浏览器产物，不增加首页首屏加载体积。
+- **速度线计算**：配置宝可梦、等级、速度 EV 滑块、IV、性格修正、能力等级及围巾 / 顺风 / 特性翻倍 / 古代活性与夸克充能 / 麻痹 / 黑色铁球倍率，实时对照当前快照 Top 40 环境热门基准（围巾极速、极速 252+、满速 252、无努 0、0速 0IV）并提示超车下一基准所需点数。
+- **伤害计算器**：支持第 1–9 世代、4 招式并行伤害卡片预览、防守方剩余 HP 可视化血条、中文击倒概率结论、标准 Smogon 英文公式一键复制与 16 档乱数伤害明细；攻防两侧均支持中文检索宝可梦/特性/道具/招式、一键载入当前快照热门配置、点击能力名快速切换 `0 / 252` EV、攻防互换与完整天气/场地/双墙/钉子/要害/太晶化条件，并适配宽屏三栏、半屏双栏与手机单列紧致排版。
+
+### 数据管道与自动更新
+
 - PokéAPI GraphQL 批量中文映射、pinyin-pro 索引、Smogon 批量同步、压缩分块、断点重跑及数据验证。
 
-API 未收录的 CAP 等特殊内容回退英文；完整缺失清单见 public/data/localization-report.json 和验证报告。启动服务会后台检查新记录并刷新效果词典，持续运行每 24 小时检查一次；页面显示更新状态和下次检查时间。尚无模糊搜索或 PWA 离线缓存。
+API 未收录的 CAP 等特殊内容回退英文；完整缺失清单见 public/data/localization-report.json 和验证报告。启动服务会后台检查新记录并刷新效果词典，持续运行每 24 小时检查一次；顶栏状态胶囊显示更新状态和下次检查时间。尚无模糊搜索或 PWA 离线缓存。
 
 ## 批量同步与恢复数据
 
-大量归档数据保存在本地 `public/stats/archive/`，未纳入 Git；全新拉取后运行 `npm start` 会自动同步，无需手工生成归档。首次同步期间，缺失的快照会通过同源 API 按需获取。源码、锁文件、中文词典、manifest 和报告均纳入 Git。
+大量归档数据保存在本地 `public/stats/archive/`，未纳入 Git；全新拉取后运行 `npm start` 会自动同步，无需手工生成归档。首次同步期间，缺失的快照会通过同源 API 按需获取。源码、中文词典、manifest 和报告均纳入 Git。
 
-先使用 pnpm 安装锁定依赖，再同步：
+安装依赖后可按需手工运行同步与验证脚本：
 
 ```powershell
-pnpm install --frozen-lockfile
+npm install
 node scripts/sync-names.mjs
 node scripts/sync-effects.mjs
 node scripts/sync-stats.mjs
 node scripts/verify-data.mjs
 ```
 
-同步读取官方网站，缓存原始响应，可重复执行。检查实际完成数量和错误请查看 public/data/sync-report.json；详细设计见 [docs/DATA-PIPELINE.md](docs/DATA-PIPELINE.md)。服务包含 gzip 响应支持，修改服务代码后需要重启。启动自动更新及配队数据能力说明见 [docs/AUTO-UPDATE.md](docs/AUTO-UPDATE.md)。
+同步读取官方网站，缓存原始响应，可重复执行。检查实际完成数量和错误请查看 public/data/sync-report.json；详细设计见 [docs/DATA-PIPELINE.md](docs/DATA-PIPELINE.md)。服务包含 gzip 响应支持及 `/vendor/` 计算引擎脚本路由，修改服务代码后需要重启。启动自动更新及配队数据能力说明见 [docs/AUTO-UPDATE.md](docs/AUTO-UPDATE.md)。
 
 ## 本地导入真实统计（实验性）
 
@@ -54,12 +73,12 @@ node scripts/verify-data.mjs
 node scripts/import-stats.mjs data/raw/gen9ou-1695.json 2026-08 gen9ou 1695
 ```
 
-单文件命令不访问网络，会写入 public/stats 并更新 manifest；完整中文配置本地化请优先使用批量同步命令。已通过真实 OU 样本及官方 moveset 文本核对配置比例。Checks & Counters 兼容对象和历史三元数组，保留上游 n/p/d，不捏造 KO 与换出比例。
+单文件命令不访问网络，会写入 public/stats 并更新 manifest；完整中文配置本地化请优先使用批量同步命令。已通过真实 OU 样本及官方 moveset 文本核对配置比例。上游 Checks & Counters（界面展示为「劣势对手」）兼容对象和历史三元数组，保留上游 n/p/d，不捏造 KO 与换出比例。
 
 技术方案见 [docs/TECHNICAL-DESIGN.md](docs/TECHNICAL-DESIGN.md)，阶段计划见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
 ## 远端 Node 部署
 
-Node.js 22+，拉取代码后执行 `npm start`（等价于 `node scripts/serve.mjs`）。无需静态构建；不要只托管 index.html。脚本固定从自身位置读取项目文件，支持从其他工作目录调用。`PORT` 默认 5173；`HOST` 默认 127.0.0.1，可由反向代理转发，需要直接监听外部地址时配置 HOST。确保进程可写 public/stats/archive、public/data、data/raw，并可读取官方数据源。
+Node.js 22+，拉取代码后执行 `npm install` 与 `npm start`（等价于 `node scripts/serve.mjs`）。无需静态构建；不要只托管 index.html。脚本固定从自身位置读取项目文件，支持从其他工作目录调用。`PORT` 默认 5173；`HOST` 默认 127.0.0.1，可由反向代理转发，需要直接监听外部地址时配置 HOST。确保进程可写 public/stats/archive、public/data、data/raw，并可读取官方数据源。
 
 新机器上的 Git manifest 不代表数据已经落盘。`/api/manifest` 会检查真实索引和详情分块，缺失数据不会标为本地；后台同步会补齐，已有索引但缺详情的快照也会修复。`/api/update-status` 可查看是否正在运行、上次错误和下次检查时间；具体请求 URL 和失败原因写入服务日志。每天检查依赖 Node 进程持续运行。使用进程守护器时启动同一个脚本，不要在同一个目录并行启动多个同步器。
